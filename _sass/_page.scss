@@ -5,29 +5,38 @@
 #main {
   @include container;
   @include clearfix;
+  max-width: $x-large;
   margin-top: 2em;
   padding-left: 1em;
   padding-right: 1em;
   animation: intro 0.3s both;
   animation-delay: 0.35s;
 
-  @include breakpoint($x-large) {
-    max-width: $x-large;
+  @include breakpoint($medium) {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  @include breakpoint($large) {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(2rem, 4vw, 3.5rem);
   }
 }
 
 .page {
   @include breakpoint($large) {
-    @include span(10 of 12 last);
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .page__inner-wrap {
-    @include full();
+    width: 100%;
 
     .page__content,
     .page__meta,
     .page__share {
-      @include full();
+      width: 100%;
     }
   }
 }

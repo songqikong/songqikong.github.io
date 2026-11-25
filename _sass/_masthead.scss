@@ -14,11 +14,13 @@
   &__inner-wrap {
     @include container;
     @include clearfix;
+    max-width: $x-large;
     padding: 1em 1em 1em;
     font-family: $sans-serif-narrow;
 
-    @include breakpoint($x-large) {
-      max-width: $x-large;
+    @include breakpoint($medium) {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
     }
 
     nav {

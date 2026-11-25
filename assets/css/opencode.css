@@ -1508,8 +1508,15 @@ body:not(:has(.oc-layout)) footer {
 
 .oc-footer-bar {
   width: 100%;
+  padding: 12px 1em;
   border-top: none;
   background: transparent;
+}
+
+@media (min-width: 768px) {
+  .oc-footer-bar {
+    padding: 12px 1.5rem;
+  }
 }
 
 /* Space between post pagination and footer */

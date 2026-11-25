@@ -11,10 +11,16 @@
           transform: translate3d(0, 0 , 0);
 
   @include clearfix();
-  margin-bottom: 1em;
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid $border-color;
 
   @include breakpoint($large) {
-    @include span(2 of 12);
+    flex: 0 0 210px;
+    width: 210px;
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
     opacity: 1;
     -webkit-transition: opacity 0.2s ease-in-out;
             transition: opacity 0.2s ease-in-out;
@@ -26,6 +32,8 @@
 
 
   @include breakpoint($x-large) {
+    flex: 0 0 230px;
+    width: 230px;
     padding-right: 0;
   }
 
