@@ -134,9 +134,17 @@ body {
   display: flex;
   align-items: center;
   gap: 0.55rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.experience-company strong {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .experience-company img {
+  flex-shrink: 0;
   width: 1.15rem;
   height: 1.15rem;
   object-fit: contain;
@@ -270,20 +278,25 @@ body {
   .pub-figure {
     max-width: 100%;
   }
-}
 
-@media (max-width: 600px) {
   .experience-heading {
-    display: block;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
   }
 
   .experience-heading span {
-    display: block;
-    margin-top: 0.2rem;
+    white-space: normal;
   }
 
   .experience-item,
   .misc-photo {
     padding-left: 1rem;
+  }
+
+  .page__content table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
   }
 }

@@ -302,7 +302,8 @@ html.dark-theme .oc-avatar:hover {
   color: var(--oc-text);
   padding: 0;
   margin: 0;
-  overflow: hidden;
+  /* clip prevents horizontal overflow without trapping position: sticky. */
+  overflow-x: clip;
   box-sizing: border-box;
 }
 
@@ -316,6 +317,7 @@ html.dark-theme .oc-avatar:hover {
 
 /* The AcademicPages footer is suppressed on pages that ship their own
    terminal bottom bar, so the two strips never appear together. */
+body:has(.oc-layout) .page__footer,
 body:has(.oc-layout) footer {
   display: none !important;
 }
@@ -381,6 +383,7 @@ body:has(.oc-layout) .container-fluid[role="main"] > .row > [class*="col-"] {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .oc-lang-btn {
@@ -1179,7 +1182,7 @@ body:has(.oc-layout) .container-fluid[role="main"] > .row > [class*="col-"] {
    ============================================ */
 @media (max-width: 900px) {
   .oc-layout {
-    overflow-x: hidden;
+    overflow-x: clip;
     /* Same floor as the base rule — the 50px here was the height of a
        navbar that no longer exists. */
     min-height: calc(100vh - 5.6rem);
@@ -1505,11 +1508,29 @@ body:not(:has(.oc-layout)) footer {
 
 .oc-footer-bar {
   width: 100%;
+  border-top: none;
+  background: transparent;
 }
 
 /* Space between post pagination and footer */
 .pagination.blog-pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding-left: 0;
+  list-style: none;
   margin-bottom: 3rem;
+}
+
+.pagination.blog-pager .page-item {
+  float: none;
+  margin-left: 0;
+}
+
+.pagination.blog-pager .page-item .page-link {
+  display: inline-block;
+  margin: 0;
 }
 
 @media (max-width: 640px) {
@@ -1517,6 +1538,7 @@ body:not(:has(.oc-layout)) footer {
     flex-direction: column;
     gap: 8px;
     padding: 12px 16px;
+    text-align: center;
   }
 }
 
@@ -1854,8 +1876,17 @@ body {
   position: relative;
 }
 
+.masthead .masthead__menu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .masthead .greedy-nav {
   background: transparent;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .masthead .greedy-nav a {
@@ -1877,10 +1908,8 @@ body {
   background: var(--oc-blue) !important;
 }
 
-/* Mobile menu button. The base theme paints it as a solid grey slab on
-   the far right — exactly where the two terminal buttons also live, so
-   the header ended up with three controls stacked on top of each other.
-   Recast it as a sibling of .oc-term-btn and dodge it leftwards. */
+/* Mobile menu button: kept inside #site-nav so greedyNav toggles it, while
+   .oc-masthead-actions sits outside #site-nav as a flex sibling. */
 .masthead .greedy-nav button {
   top: 50%;
   right: 0;
@@ -1902,14 +1931,15 @@ body {
   background: var(--oc-blue-bg);
 }
 
+.masthead .greedy-nav .hidden-links {
+  z-index: 30;
+}
+
 .oc-masthead-actions {
-  position: absolute;
-  top: 50%;
-  right: 1rem;
   display: flex;
   align-items: center;
   gap: 6px;
-  transform: translateY(-50%);
+  flex-shrink: 0;
 }
 
 .oc-masthead-actions .oc-lang-btn {
@@ -1917,27 +1947,49 @@ body {
   height: 32px;
 }
 
-/* Above this width the four nav items always fit, so the theme's
-   hamburger is dead chrome that only collides with the buttons. */
-@media (min-width: 900px) {
-  .masthead .greedy-nav {
-    padding-right: 7rem;
-  }
-
-  .masthead .greedy-nav button {
-    display: none;
+@media (max-width: 899px) {
+  .oc-masthead-actions .oc-lang-btn {
+    width: 36px;
   }
 }
 
-/* Once the hamburger is on stage it takes the right-hand corner, so the
-   terminal buttons step sideways instead of underneath it. */
-@media (max-width: 899px) {
-  .oc-masthead-actions {
-    right: 4.2rem;
+@media (max-width: 600px) {
+  .masthead__inner-wrap {
+    padding: 0.75em 1em;
   }
 
-  .oc-masthead-actions .oc-lang-btn {
-    width: 36px;
+  .masthead .masthead__menu {
+    gap: 8px;
+  }
+
+  .masthead .masthead__menu-item--lg {
+    padding-right: 0.5rem;
+  }
+
+  .masthead .masthead__menu-item--lg a {
+    font-size: 0.95rem;
+  }
+
+  .masthead .greedy-nav button {
+    width: 34px;
+  }
+}
+
+@media (max-width: 380px) {
+  .masthead__inner-wrap {
+    padding: 0.65em 0.75em;
+  }
+
+  .masthead .masthead__menu {
+    gap: 6px;
+  }
+
+  .masthead .masthead__menu-item--lg {
+    padding-right: 0;
+  }
+
+  .masthead .masthead__menu-item--lg a {
+    font-size: 0.82rem;
   }
 }
 
@@ -2000,10 +2052,14 @@ html.lang-cn [data-lang="en"] {
   align-items: start;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1050px) {
   .oc-post-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
+  }
+
+  .oc-post-aside {
+    display: none;
   }
 }
 
@@ -2088,6 +2144,7 @@ html.lang-cn [data-lang="en"] {
 
 .oc-tag-entry {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
   padding: 0.35rem 0;
@@ -2095,14 +2152,24 @@ html.lang-cn [data-lang="en"] {
 }
 
 .oc-tag-entry a {
+  flex: 1 1 auto;
+  min-width: 0;
   text-decoration: none;
 }
 
 .oc-tag-entry time {
+  flex-shrink: 0;
   font-family: var(--oc-mono);
   font-size: 0.72em;
   color: var(--oc-text-tertiary);
   white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .oc-tag-entry {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
 }
 
 /* --- 404 -------------------------------------------------------- */

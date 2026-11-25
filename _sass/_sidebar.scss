@@ -68,12 +68,19 @@
    Author profile and links
    ========================================================================== */
 
+.author__profile {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+
+  @include breakpoint($large) {
+    display: block;
+  }
+}
+
 .author__avatar {
-  display: table-cell;
-  vertical-align: top;
-  width: 36px;
-  // set width only, for non-square avatars
-  // height: 36px;
+  flex-shrink: 0;
+  width: 44px;
 
   @include breakpoint($large) {
     display: block;
@@ -82,10 +89,16 @@
   }
 
   img {
+    display: block;
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
     max-width: 175px;
     border-radius: 50%;
 
     @include breakpoint($large) {
+      width: 100%;
+      height: auto;
       padding: 5px;
       border: 1px solid $border-color;
     }
@@ -93,17 +106,18 @@
 }
 
 .author__content {
-  display: table-cell;
-  vertical-align: top;
-  padding-left: 15px;
-  padding-right: 25px;
-  line-height: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  line-height: 1.35;
 
   @include breakpoint($large) {
     display: block;
     width: 100%;
     padding-left: 0;
     padding-right: 0;
+    line-height: 1;
   }
 }
 
@@ -121,7 +135,7 @@
 }
 
 .author__bio {
-  margin: 0;
+  margin: 0.25rem 0 0;
 
   @include breakpoint($large) {
     margin-top: 10px;
@@ -131,11 +145,9 @@
 
 .author__urls-wrapper {
   position: relative;
-  display: table-cell;
-  vertical-align: middle;
+  flex-shrink: 0;
   font-family: $sans-serif;
   z-index: 10;
-  position: relative;
   cursor: pointer;
 
   li:last-child {
@@ -167,7 +179,7 @@
   border: 1px solid $border-color;
   border-radius: $border-radius;
   background: var(--oc-bg-elevated, #fff);
-  z-index: -1;
+  z-index: 20;
   box-shadow: 0 0 10px rgba(#000, 0.25);
   cursor: default;
 
@@ -186,7 +198,7 @@
     content: "";
     position: absolute;
     top: -11px;
-    left: calc(50% - 10px);
+    right: 14px;
     width: 0;
     border-style: solid;
     border-width: 0 10px 10px;
@@ -203,7 +215,7 @@
     content: "";
     position: absolute;
     top: -10px;
-    left: calc(50% - 10px);
+    right: 14px;
     width: 0;
     border-style: solid;
     border-width: 0 10px 10px;

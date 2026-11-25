@@ -77,6 +77,11 @@
   window.addEventListener('DOMContentLoaded', function () {
     var btn = document.querySelector('[data-lang-toggle]');
     if (btn) btn.textContent = document.documentElement.classList.contains('lang-cn') ? 'EN' : '中文';
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        if (typeof updateNav === 'function') updateNav();
+      });
+    }
   });
 </script>
 

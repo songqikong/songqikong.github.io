@@ -87,6 +87,8 @@ title: "Flappy Bird"
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   width: 100%;
   max-width: 340px;
   margin-bottom: 12px;
@@ -148,7 +150,8 @@ title: "Flappy Bird"
 .fb-canvas-wrap {
   position: relative;
   width: 320px;
-  height: 480px;
+  max-width: 100%;
+  aspect-ratio: 2 / 3;
   border: 1px solid var(--oc-border);
   border-radius: var(--oc-radius);
   overflow: hidden;
@@ -157,8 +160,8 @@ title: "Flappy Bird"
 
 .fb-canvas-wrap canvas {
   display: block;
-  width: 320px;
-  height: 480px;
+  width: 100%;
+  height: 100%;
 }
 
 /* Overlay */
@@ -219,7 +222,8 @@ title: "Flappy Bird"
 .fb-controls {
   display: flex;
   align-items: center;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 10px 16px;
   margin-top: 14px;
   width: 100%;
   max-width: 340px;

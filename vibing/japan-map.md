@@ -70,6 +70,8 @@ title: "Japan Map"
    ============================================ */
 
 .gm-content {
+  width: 100%;
+  min-width: 0;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -161,7 +163,7 @@ title: "Japan Map"
 .gm-map-container {
   position: relative;
   width: 1000px;
-  max-width: 95vw;
+  max-width: 100%;
 }
 
 .gm-map-container svg {
@@ -267,10 +269,11 @@ title: "Japan Map"
   align-items: center;
   gap: 8px;
   justify-content: center;
+  max-width: 100%;
 }
 
 .legend-continuous .color-bar {
-  width: 280px;
+  width: min(280px, 55vw);
   height: 12px;
   border-radius: 3px;
   border: 1px solid rgba(88, 166, 255, 0.15);

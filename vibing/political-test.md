@@ -69,6 +69,9 @@ title: "Political Test"
 
 <style>
 .pt-content {
+  width: 100%;
+  flex: 1;
+  min-width: 0;
   padding: 12px 16px;
   max-width: 860px;
   margin: 0 auto;
