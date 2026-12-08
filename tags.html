@@ -14,17 +14,18 @@ title: 'Tag Index'
 
 <div class="oc-tag-index">
 {%- for tag in tags_list -%}
-    <a href="#{{- tag -}}" class="oc-tag">{{- tag -}}&nbsp;{{ site.tags[tag].size }}</a>
+    <a href="#{{- tag | slugify -}}" class="oc-tag">{{- tag -}}&nbsp;{{ site.tags[tag].size }}</a>
 {%- endfor -%}
 </div>
 
 <div id="full-tags-list">
 {%- for tag in tags_list -%}
     <div class="oc-tag-section">
-        <h2 id="{{- tag -}}" class="linked-section">{{- tag -}}</h2>
+        <h2 id="{{- tag | slugify -}}" class="linked-section">{{- tag -}}</h2>
         {%- for post in site.tags[tag] -%}
         <div class="oc-tag-entry">
             <a href="{{ post.url | relative_url }}">{{- post.title | strip_html -}}</a>
+            {%- if post.archived -%}<span class="oc-badge oc-badge--amber">archived</span>{%- endif -%}
             <time datetime="{{- post.date | date_to_xmlschema -}}">{{- post.date | date: date_format -}}</time>
         </div>
         {%- endfor -%}

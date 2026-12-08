@@ -1,163 +1,142 @@
 ---
 layout: post
-title: A Brief Study note of "SCoDA"
-tags: [paper reading, deep learning]
+title: A Brief Study Note of "SCoDA"
+archived: true
+tags: [paper reading, deep learning, point cloud completion]
 ---
-<center style="font-size:32px; font-weight:bold">SCoDA:Domain Adaptive Shape Completion for Real Scans, CVPR 2023</center>
 
-# Ⅰ. Abstract
+> **Paper:** *SCoDA: Domain Adaptive Shape Completion for Real Scans* (CVPR 2023)
 
-> 3D shape completion from point clouds is a challenging task, especially from scans of real-world objects. Considering the paucity of 3D shape ground truths for real scans, existing works mainly focus on benchmarking this task on synthetic data, e.g. 3D computer-aided design models. However, the domain gap between synthetic and real data limits the generalizability of these methods. Thus, we propose a new task, SCoDA, for the domain adaptation of real scan shape completion from synthetic data. A new dataset, ScanSalon, is contributed with a bunch of elaborate 3D models created by skillful artists according to scans. To address this new task, we propose a novel cross-domain feature fusion method for knowledge transfer and a novel volume-consistent self-training framework for robust learning from real data. Extensive experiments prove our method is effective to bring an improvement of 6%∼7% mIoU.
+## I. Abstract
 
-文章认为从真实世界扫描到的的三维形状补全是一个很有挑战性的任务，目前的工作仅仅集中在对合成数据进行基准测试（如从CAD模型中模拟扫描过程获取的点云），但是真实扫描数据和合成数据的差异性限制了这些工作的泛化性能；因此文章提出了一个新的任务：**SCoDa**（Domain Adaptive ShapeCompletion），即**对从合成数据出发对真实扫描形状进行补全的域自适应**。文章提出了一个新的数据集：**ScanSalon**（realScans with Shape manual annotations），是人工从扫描的数据中创造的3D模型；又提出了一种新的跨域特征融合方法用于知识转移，以及一种新的体积一致的自训练框架，用于从真实数据中进行鲁棒学习。
+> 3D shape completion from point clouds is a challenging task, especially from scans of real-world objects. Considering the paucity of 3D shape ground truths for real scans, existing works mainly focus on benchmarking this task on synthetic data, e.g. 3D computer-aided design models. However, the domain gap between synthetic and real data limits the generalizability of these methods. Thus, we propose a new task, SCoDA, for the domain adaptation of real scan shape completion from synthetic data. A new dataset, ScanSalon, is contributed with a bunch of elaborate 3D models created by skillful artists according to scans. To address this new task, we propose a novel cross-domain feature fusion method for knowledge transfer and a novel volume-consistent self-training framework for robust learning from real data. Extensive experiments prove our method is effective to bring an improvement of 6%–7% mIoU.
 
-<center style="font-size:14px; color:#c0c0c0"><img src="/assets/img/posts/image-20230927184404751.png" alt="image-20230927184404751" />Figure 1. The proposed task SCoDA aims to transfer the knowledge in the synthetic domain to the reconstruction of noisy and incomplete real scans. A dataset, ScanSalon, with paired real scans and 3D models is contributed.</center>
+从真实世界扫描点云中进行三维形状补全是一项极具挑战性的任务。由于真实扫描数据普遍缺乏对应的完整三维真值（Ground Truth），已有工作大多只在合成数据（如 CAD 模型模拟扫描得到的点云）上进行训练与测试；然而合成域与真实扫描域之间存在显著的域差异（Domain Gap），限制了模型在真实场景中的泛化能力。
 
+为此，本文提出了一个新任务 **SCoDA**（Domain Adaptive Shape Completion，面向真实扫描的域自适应形状补全），同时贡献了包含 800 个由建模师依据真实扫描手工构建精细 3D 模型的数据集 **ScanSalon**，并提出了**跨域特征融合模块（CDFF）**与**体积一致自训练框架（VCST）**来分别实现跨领域知识迁移和真实域鲁棒特征学习。
 
+<figure>
+  <img src="/assets/img/posts/image-20230927184404751.png" alt="SCoDA task and ScanSalon dataset overview" loading="lazy">
+  <figcaption>Figure 1: SCoDA 任务旨在将合成域的知识迁移至含噪且残缺的真实扫描补全中，并配套构建了包含真实扫描与精细 3D 模型配对的数据集 ScanSalon。</figcaption>
+</figure>
 
-# Ⅱ. Contributions
+---
 
-- 提出了一种新的任务 **SCoDA**，即真实扫描的域自适应形状补全；贡献了一个包含 800 个精细 3D 模型的数据集**ScanSalon**，并与真实扫描的 6 个类别一一对应。
+## II. Contributions
 
-- 设计了一种新的跨域特征融合模块（cross-domain feature fusion module），将合成域和实域学习到的全局形状和局部模式的知识结合起来。这种特征融合方式可能给二维域适应领域（2D domain adaption field）的工作带来灵感。
+- **提出新任务与数据集**：定义了面向真实扫描的域自适应三维形状补全任务 **SCoDA**，并构建了涵盖 6 类常见物体的 **ScanSalon** 数据集（含 800 个精细制作的三维真值模型）。
+- **设计跨域特征融合模块（CDFF）**：基于“同一类别的全局拓扑结构在合成域与真实域之间具有共性（域不变），而局部噪声、稀疏和残缺模式具有域特异性”的观察，将合成域的全局结构知识与真实域的局部特征自适应融合。
 
-  > For an effective transfer, we observe that although the local patterns of real scans (e.g., noise, sparsity, and incompleteness) are distinct from the simulated synthetic ones, the global topology or structure in a same category is usually similar between the synthetic and real data, for example, a chair from either the synthetic or real domain usually consists of a seat, a backrest, legs, etc. (see Fig. 1). In other words, the global topology is more likely to be domain invariant, while the local patterns are more likely to be domain specific.
+  > For an effective transfer, we observe that although the local patterns of real scans (e.g., noise, sparsity, and incompleteness) are distinct from the simulated synthetic ones, the global topology or structure in a same category is usually similar between the synthetic and real data... In other words, the global topology is more likely to be domain invariant, while the local patterns are more likely to be domain specific.
 
-- 提出了一种体积一致的自训练框架（volume-consistent self-training framework），以提高形状补全对真实扫描复杂不完整性的鲁棒性。
-- 为基于**ScanSalon**的**SCoDA**任务构建了多种评估方法的基准;大量的实验也证明了所提方法的优越性。
-- 
+- **提出体积一致自训练框架（VCST）**：通过构造不同不完整程度的增强视图并约束其隐式占用预测一致性，提升模型对真实扫描复杂遮挡与残缺模式的鲁棒性。
+- **建立评估基准**：在 ScanSalon 上为 SCoDA 任务构建了多种域自适应基线评估，充分验证了所提方法的有效性（mIoU 提升 6%–7%）。
 
-# Ⅲ. Method
+---
 
-IF-Nets 是一种有前途的重建方法，本文就是基于IF-Nets进行的改进。我们的方法首先通过提出一种**新的跨域特征融合模块**来改进表示学习，该模块旨在将标签丰富的合成域中学习到的全局级对象形状的知识转移到真实域中。其次，为了在真实数据中耗尽特定领域的信息，针对特定的形状完成任务提出了一种新的**体积一致的自训练方法**。
+## III. Method
 
+本文以隐式重建网络 **IF-Nets** 为基础框架：一方面通过 **CDFF** 将标注丰富的合成域中的全局物体形状知识迁移到真实域；另一方面通过 **VCST** 充分挖掘无标注真实扫描数据中的域内局部结构信息。
 
+### 3.1 Implicit Feature Networks (IF-Nets)
 
-## 3.1. Implicit Feature Networks
+IF-Nets 由用于多尺度特征提取的 3D CNN 编码器 $g(\cdot)$ 和用于隐式占用解码的多层感知机 $f(\cdot)$ 组成。
 
-我们首先介绍IF-Nets[Implicit Functions in Feature Space for 3D Shape Reconstruction and Completion]作为我们的重建框架。IF-Net 由用于多尺度特征提取的 3D 卷积神经网络编码器 $g(\cdot)$ 和用于隐式形状解码的多层感知器组成。
-
-给出一个点云样本 $P,$ 首先将他转换为一个体素的表示$\textbf{X}\in\:\mathbb{R}^{\boldsymbol{N}\times\boldsymbol{N}\times\boldsymbol{N}}$ ，其中 $\begin{aligned}N&\in\:\mathbb{N}\end{aligned}$ 是输入空间的分辨率。 $\text{X}$ 被送入一个L层的感知机 $g(\cdot)$ 来生成多尺度的特征:
-
-$$
-\{\mathbf{F}_{1},....,\mathbf{F}_{L}\}
-$$
-
-然后他们被上采样到相同的空间维度并沿着channel进行拼接来生成最终特征:
+给定输入点云 $P$，首先将其离散化为体素表示 $\mathbf{X} \in \mathbb{R}^{N \times N \times N}$（$N$ 为输入分辨率），随后送入 $L$ 层三维编码器 $g(\cdot)$ 生成多尺度特征：
 
 $$
-\mathbf{F}=\mathbf{concat}(\{\mathbf{upsample}(\mathbf{F}_{1}),...,\mathbf{upsample}(\mathbf{F}_{L})\})
+\{\mathbf{F}_1, \dots, \mathbf{F}_L\}
 $$
 
-$$
-g(\mathbf{X})=\mathbf{F},\quad\mathbf{X}\in\mathbb{R}^{N\times N\times N},\quad\mathbf{F}\in\mathbb{R}^{d\times N\times N\times N}
-$$
-
-$\text{a}$ 是特征通道的数量它等于 $\mathbf{F}_{\boldsymbol{i}}$的通道数之和。注意到 $\text{H}$ 有一个与数据 $\text{X}$ 对齐的3D结构。 给定一个点查询 $\mathbf{p}\in\mathbb{R}^{3}$，这个点上的连续特征 $\mathbf{F}(\mathbf{p})$ 可以使用线性插值法从 $\text{F}$ 抽取。
-
-然后，将点 p 处的编码输入逐点解码器 $f(\cdot)$ 以给出二进制预测，指示该点是否位于形状内部或外部：
+接着将各尺度特征上采样至相同空间分辨率并沿通道维度拼接：
 
 $$
-f(\mathbf{F},\mathbf{p})=f(\mathbf{F}(\mathbf{p}))\mapsto\{0,1\}.
-$$
-
-给定根据ground truth形状网格预先计算的每个位置p的占用值 $o(\mathbf{p})\in\{0,1\}$ 使用二元交叉熵损失训练g和f:
-
-$$
-\min L_{IF}=\text{BCE}\big(f(\mathbf{F},\mathbf{p}),\:o(\mathbf{p})\big).
-$$
-
-请注意，预测值也可以是连续符号距离值，如[DeepSDF: Learning Continuous Signed Distance Functions for Shape Representation]所示。
-
-
-
-## 3.2. Cross-Domain Feature Fusion
-
-原始IF-Net的训练需要ground truth形状来生成大量的occupancy labels来监督f(·)的输出，但大多数真实扫描都与ground truth不配对。因此，我们开发了一个**跨域特征融合模块**来很好地传递标签丰富的源域中的知识。我们利用源知识的想法源于一个重要的观察结果：尽管合成数据与真实扫描具有不同的局部模式，但特定类别的全局级知识（例如，公共结构和粗形状）可以在两个域中共享。此外，标签较少的目标数据可能足以学习丰富的局部级信息。另一方面，IF-Nets 通过利用局部表示进行形状补全，因此在不引入源域偏差的情况下提取高质量的局部级特征是很重要的。
-
-为此，我们开发了一个用于知识转移的跨域特征融合模块（CDFF）。首先，两个形状编码器 gs(·) 和 gt(·) 用于源数据和目标数据的特征提取，分别生成 Fs 和 Ft。如上所述，Fs 包含丰富的全局信息，Ft 在提供特定领域的局部级表示方面更可靠。采用简单的线性组合将它们融合成 F:
-$$
-\mathbf{F}=\mathbf{w}\cdot\mathbf{F}_{s}+(1-\mathbf{w})\cdot\mathbf{F}_{t}
-$$
-其中 w ∈ [0, 1] 是一个通道权重向量。为了更好地结合Fs和Ft的优点，w的计算考虑了两个方面:
-
-- (i)利用Fs中的全局特征，将Ft用于局部特征(基于我们的观察)
-- (ii)自适应学习w以保持灵活性。
-
-自适应权重向量 w 计算如下:
-$$
-\mathbf{w}=\alpha\cdot h(\mathbf{F}_s\odot\mathbf{F}_t)+\mathbf{w}^0
-$$
-其中 α ∈ R+ 是自适应性的比率，h(·)  → [0, 1] 是输出层具有 sigmoid 激活的两层 MLP，⊙ 表示逐元素乘法的操作加上空间维度上的全局池化（返回维度为 d 的向量）。w0 ∈ [0, 1] 是一个常数权重向量，这意味着从我们的观察中得出的先验，其中每个值 w0i 简单地由线性映射定义，如下所示:
-$$
-w_i^0=\frac{l_i}{L+1},i\in\{1,2,\cdots,d\}
-$$
-其中 li ∈ {1, 2, · · · , L} 表示第 i 个通道属于哪个层。通过这种方式，一个通道的更深层来自，该通道中 F 的计算越多依赖于 F，因为 IF-Nets 的更深层捕获了更多的全局信息。此外，对 w 应用裁剪操作将所有值限制为 [0, 1]。
-
-
-
-## 3.3. Volume-Consistent Self-training
-
-在目标域中形状基本事实很少的情况下，很难以有监督的方式学习丰富的信息。典型的方法是采用自监督学习从数据中学习。在SCoDA任务中，不完整性是阻碍形状完成质量的真实扫描的一个重要特征。因此，**我们创建了两个视图扫描**，它们具有不同的不完整程度，并鼓励模型对它们的体积占用率做出**一致的隐式预测**。这种体积一致的自我训练 (VCST) 使得模型面对各种不完整问题时保持鲁棒性，并将缺失的部分“想象”为补全问题。
-
-具体来说，我们首先采用无监督聚类算法（例如 k-means 聚类）将点云划分为 K 个不同的部分（示例见图 2）。聚类操作仅基于点的空间位置，它粗略地将对象扫描分割成多个分量。使用预先计算的分区，可以通过从原始真实扫描中随机丢弃不同的点簇来生成两个视图 Xa 和 Xb，其中 K ≥ Ka &gt; Kb。此外，我们还对两个视图进行了两次随机下采样，以创建不同的稀疏性。请注意，基于聚类的增强实际上是表面感知增强。与随机屏蔽一些空间体积的基于体积的方法相比，我们的增强策略在一定程度上意味着包含更多的**对象部分知识（object-part knowledge）**。
-
-<center><img src="/assets/img/posts/image-20230927182604041.png" alt="image-20230927182604041" /></center>
-
-<center style="font-size:14px; color:#c0c0c0">Figure 2. Overview of the proposed method. Two IF-Net encoders are used for the source and the target domain, respectively, and they share an implicit function decoder. The cross-domain feature fusion (CDFF) works by adaptively combining the global-level and local-level knowledge learned from the source and target domain, respectively. The volume-consistency self-training (VCST) works by enforcing the prediction consistency between two different augmented views to learn the local details.</center>
-
-给定输入的两个视图，它们的特征由 g(·) 提取，然后由 f (·) 进行隐式预测:
-$$
-g(\mathbf{X}^v)=\mathbf{F}^v,v=A,B,
+\mathbf{F} = \mathrm{concat}\big(\{\mathrm{upsample}(\mathbf{F}_1), \dots, \mathrm{upsample}(\mathbf{F}_L)\}\big)
 $$
 
 $$
-f(\mathbf{F}^v,\mathbf{p})\mapsto\{0,1\}.
+g(\mathbf{X}) = \mathbf{F}, \quad \mathbf{X} \in \mathbb{R}^{N \times N \times N}, \quad \mathbf{F} \in \mathbb{R}^{d \times N \times N \times N}
 $$
 
-请注意， $\mathbf{F}^v$  也可以通过我们的 CDFF 模块生成。在这里，我们简化了公式以更好地展示我们的 VCST。一致性约束应用于具有相同点查询 p 的 $f(\mathbf{F}^A,\mathbf{p})$ 和 f $f(\mathbf{F}^B,\mathbf{p})$ 的隐式预测:
+其中 $d$ 为所有尺度特征通道数之和，$\mathbf{F}$ 与输入体素空间 $\mathbf{X}$ 保持空间对齐。对于任意连续查询点 $\mathbf{p} \in \mathbb{R}^3$，可通过三线性插值从 $\mathbf{F}$ 中提取特征 $\mathbf{F}(\mathbf{p})$，并输入逐点解码器 $f(\cdot)$ 预测该点位于物体内部还是外部：
 
 $$
-minL_{CT}=\text{BCE}\big(f(\mathbf{F}^B,\mathbf{p}),\:f(\mathbf{F}^A,\mathbf{p})\big),
+f(\mathbf{F}, \mathbf{p}) = f(\mathbf{F}(\mathbf{p})) \mapsto \{0, 1\}
 $$
-其中 $\mathrm{BCE}(\cdot,\cdot)$ 表示二元交叉熵损失。一致性目标可以看作是使用来自视图 A 的预测作为视图 B 的伪标签，因为$\mathbf{X}^B$ 的完整性比 $K_B<K_A.$  的 $\mathbf{X}^A$ 差。由于目标数据的形状ground truth有限，隐式预测会出现噪声，使用噪声预测作为伪标签会误导训练。因此，执行阈值操作以掩盖对$f(\mathbf{F}^A,\mathbf{p})$低置信度的预测。整体损失函数是 $L_{IF}$ and $L_{CT}.$ 的总和。
 
+给定由真值网格预计算得到的占用标签 $o(\mathbf{p}) \in \{0, 1\}$，使用二元交叉熵（BCE）损失联合训练 $g$ 和 $f$：
 
+$$
+\min L_{\mathrm{IF}} = \mathrm{BCE}\big(f(\mathbf{F}, \mathbf{p}),\, o(\mathbf{p})\big)
+$$
 
-# Ⅳ. Dataset
+### 3.2 Cross-Domain Feature Fusion (CDFF)
 
-<center style="font-size:14px; color:#c0c0c0"><img src="/assets/img/posts/image-20230927184531375.png" alt="image-20230927184531375" /</center>
+原始 IF-Net 依赖大量完整形状真值生成的占用标签来监督训练，而真实扫描数据往往没有配对的完整 3D 真值。基于“合成数据擅长提供类别通用的全局拓扑先验，而目标域真实数据更能反映本地扫描的局部模式”这一观察，作者设计了 **跨域特征融合模块（CDFF）**。
 
-<center style="font-size:14px; color:#c0c0c0">Figure 3. The procedure of 3D model crafting. From left to right: (i) extracting the object scan from a scene; (ii) constructing a coarse mesh frame to fit the scan; (iii) adding fine details; (iv) adjusting the defects detected by inspectors.</center>
+具体而言，分别使用源域编码器 $g\_s(\cdot)$ 和目标域编码器 $g\_t(\cdot)$ 提取多尺度体积特征 $\mathbf{F}\_s$ 与 $\mathbf{F}\_t$，并通过通道权重向量 $\mathbf{w} \in [0, 1]^d$ 进行线性融合：
 
-##### Overview
+$$
+\mathbf{F} = \mathbf{w} \cdot \mathbf{F}_s + (1 - \mathbf{w}) \cdot \mathbf{F}_t
+$$
 
-所提出的ScanSalon数据集收集了7,644个真实扫描，其中800个对象配备了3D形状（artificial）ground truths。所有模型都或扫描来自 6 类对象，有 5 个常见的室内对象：椅子、桌子（或桌子）、沙发、床和灯，以及 1 个室外对象：汽车。详细统计数据列于表1中。在图4中，我们展示了ScanSalon中的一些真实扫描样本和相应的3D形状。更多可视化可以在补充材料中找到。
+权重 $\mathbf{w}$ 的设计兼顾两项原则：1）深层特征更偏重源域全局信息，浅层特征更保留目标域局部细节；2）允许自适应学习以保持灵活性。其计算方式为：
 
-##### Data Collection
+$$
+\mathbf{w} = \alpha \cdot h(\mathbf{F}_s \odot \mathbf{F}_t) + \mathbf{w}^0
+$$
 
-真实扫描分别从室内和室外物体的ScanNet和KITTI数据集两个数据集中收集。根据两个数据集提供的点级实例分割注释，从场景点云中提取对象扫描；然后将他们旋转并正则化到相同的姿势和尺度。这些数据也与ShapeNet数据库=中的模型对齐，后者提供了一堆合成模型作为源域。
+其中 $\alpha \in \mathbb{R}^+$ 控制自适应调制幅度，$h(\cdot) \to [0, 1]^d$ 是以 Sigmoid 结尾的两层 MLP，$\odot$ 表示逐元素乘积后在空间维度上进行全局池化（输出 $d$ 维向量）。常数先验向量 $\mathbf{w}^0 \in [0, 1]^d$ 按特征所属层深线性设定：
 
-<center><img src="/assets/img/posts/image-20230928163355688.png" alt="image-20230928163355688" /></center>
+$$
+w_i^0 = \frac{l_i}{L + 1}, \quad i \in \{1, 2, \dots, d\}
+$$
 
-<center style="font-size:14px; color:#c0c0c0">Table 1. Statistics of the proposed dataset ScanSalon.</center>
+其中 $l\_i \in \{1, 2, \dots, L\}$ 表示第 $i$ 个通道来自编码器的第几层。这样，通道越深（越偏向全局语义），$w\_i^0$ 越大，融合特征就越依赖源域全局特征 $\mathbf{F}\_s$；反之浅层通道更多保留目标域局部特征 $\mathbf{F}\_t$。最后对 $\mathbf{w}$ 做裁剪以限制在 $[0, 1]$ 区间内。
 
+### 3.3 Volume-Consistent Self-Training (VCST)
 
+在目标域缺少完整真值监督的情况下，作者提出**体积一致自训练（VCST）**：为同一真实扫描构造两种残缺程度不同的增强视图，并强制模型对二者产生一致的隐式占用预测，从而促使模型学会从更残缺的观测中“补全”出完整几何。
 
-##### Shape Annotation for Real Scans
+<figure>
+  <img src="/assets/img/posts/image-20230927182604041.png" alt="Overview of SCoDA architecture" loading="lazy">
+  <figcaption>Figure 2: SCoDA 整体架构。源域与目标域分别拥有独立 IF-Net 编码器并共享隐式解码器；CDFF 自适应融合全局与局部特征，VCST 则通过对同一目标的不同残缺视图施加一致性约束学习局部细节。</figcaption>
+</figure>
 
-两位熟练的艺术家参与了注释。除了真正的扫描之外，我们还为每次扫描提供了从不同角度拍摄的几张照片，这为提高模型质量提供了二维参考。图3所示的是一个简短的创作流程，艺术家需要根据扫描图和照片参考(见图4)来创作形状，克服扫描噪声的干扰，在照片参考差或不充分的情况下，通过丰富的经验来弥补不完整性。他们使用专业的3D软件Maya1来创建模型。制作一个3D模型平均需要0.5 ~ 1.0小时，800个模型的制作总共需要2.5个月。对于每个创建的模型，另外邀请8名检查员来验证他们的
+具体做法是：先用无监督聚类（如 k-means）按空间位置将点云粗略划分为 $K$ 个局部区域；再分别随机丢弃不同数量的簇并结合随机下采样，生成完整度一高一低的两个视图 $\mathbf{X}^A$ 与 $\mathbf{X}^B$（保留簇数 $K \ge K\_A > K\_B$）。相比随机遮挡体素块，基于表面聚类的增强策略更贴合真实物体的部件级残缺特性。
 
-- 与照片中真实物体的恢复程度
-- 与给定扫描的匹配程度，并将缺陷反馈给艺术家进行进一步调整，直到任何检查员都没有发现缺陷。
+设两视图提取的特征为 $\mathbf{F}^A, \mathbf{F}^B$，则对同一查询点 $\mathbf{p}$ 的占用预测施加一致性约束：
 
-考虑到ScanNet和KITTI扫描中物体的不可访问性，我们尽了最大的努力为这些扫描创建artificial ground truth。
+$$
+\min L_{\mathrm{CT}} = \mathrm{BCE}\big(f(\mathbf{F}^B, \mathbf{p}),\, f(\mathbf{F}^A, \mathbf{p})\big)
+$$
 
-<center><img src="/assets/img/posts/image-20230928164508268.jpg" alt="image-20230928164508268" /></center>
+该损失等价于将更完整视图 $\mathbf{X}^A$ 的预测作为较残缺视图 $\mathbf{X}^B$ 的伪标签。为防止目标域早期噪声预测误导训练，模型仅保留 $f(\mathbf{F}^A, \mathbf{p})$ 高置信度的查询点参与一致性监督。整体损失由有监督损失 $L\_{\mathrm{IF}}$ 与自训练一致性损失 $L\_{\mathrm{CT}}$ 相加构成。
 
-<center style="font-size:14px; color:#c0c0c0">Figure 4. ScanSalon data visualization. Each tuple includes: point cloud (left), created mesh (middle), and photo references (right).</center>
+---
 
-# Ⅴ. Experiments
+## IV. Dataset (ScanSalon)
 
-**omitted**
+<figure>
+  <img src="/assets/img/posts/image-20230927184531375.png" alt="Procedure of 3D model crafting in ScanSalon" loading="lazy">
+  <figcaption>Figure 3: ScanSalon 人工 3D 模型制作流程：(i) 从场景点云提取单个物体扫描；(ii) 构建粗略网格拟合扫描；(iii) 补充精细几何细节；(iv) 根据质检员反馈修正瑕疵。</figcaption>
+</figure>
 
+### 4.1 Overview & Data Collection
+
+- **规模与类别**：ScanSalon 共收集了 7,644 个真实扫描样本，其中 800 个物体配备了手工制作的精细 3D 形状真值，涵盖 5 类室内物体（椅子、桌子、沙发、床、灯）和 1 类室外物体（汽车）。
+- **数据来源**：真实扫描提取自室内数据集 ScanNet 与室外数据集 KITTI，依据实例分割标注裁剪并对准到统一姿态与尺度，并与 ShapeNet 中的合成 CAD 模型库保持对齐。
+
+<figure>
+  <img src="/assets/img/posts/image-20230928163355688.png" alt="Statistics of ScanSalon dataset" loading="lazy">
+  <figcaption>Table 1: ScanSalon 数据集统计信息</figcaption>
+</figure>
+
+### 4.2 Shape Annotation for Real Scans
+
+两位专业三维建模师借助 Maya 软件，参考点云扫描及多视角真实照片手工构建高保真网格模型（平均每个模型耗时 0.5–1.0 小时，总耗时约 2.5 个月）；随后由 8 名质检员从“与照片真实外观的一致性”和“与扫描点云的几何贴合度”两个维度反复核验并迭代修正，确保人工真值的可靠度。
+
+<figure>
+  <img src="/assets/img/posts/image-20230928164508268.jpg" alt="ScanSalon data visualization" loading="lazy">
+  <figcaption>Figure 4: ScanSalon 数据示例，每组依次为：原始扫描点云（左）、手工制作网格（中）、多视角照片参考（右）。</figcaption>
+</figure>

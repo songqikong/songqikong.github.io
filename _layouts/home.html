@@ -4,10 +4,16 @@ layout: acad-single
 
 {{ content }}
 
-<h1>Posts</h1>
+<h1>{{ page.list_heading | default: "Posts" }}</h1>
+
+{% if page.archived_only %}
+  {% assign filtered_posts = site.posts | where: "archived", true %}
+{% else %}
+  {% assign filtered_posts = site.posts | where_exp: "post", "post.archived != true" %}
+{% endif %}
 
 <div class="experience-list post-list">
-  {% for post in site.posts %}
+  {% for post in filtered_posts %}
   <article class="experience-item">
     <div class="experience-heading">
       <div class="experience-company">
@@ -15,14 +21,22 @@ layout: acad-single
       </div>
       <span>{{ post.date | date: "%Y/%m/%d" }}</span>
     </div>
-    {% if post.subtitle %}
-    <div class="experience-role">{{ post.subtitle | strip_html }}</div>
-    {% endif %}
-    {% if post.tags.size > 0 %}
+    {% if post.archived or post.tags.size > 0 %}
     <div class="post-tags">
-      {% for tag in post.tags %}<span class="oc-tag">{{ tag }}</span>{% endfor %}
+      {% if post.archived %}<span class="oc-badge oc-badge--amber">archived</span>{% endif %}
+      {% for tag in post.tags %}<a class="oc-tag" href="{{ '/tags' | relative_url }}#{{ tag | slugify }}">{{ tag }}</a>{% endfor %}
     </div>
     {% endif %}
   </article>
   {% endfor %}
 </div>
+
+{% unless page.archived_only %}
+{% assign archived_posts = site.posts | where: "archived", true %}
+{% if archived_posts.size > 0 %}
+<p class="oc-archived-callout">
+  <span data-lang="en">Paper reading notes ({{ archived_posts.size }}) are kept in <a href="{{ '/ARCHIVED' | relative_url }}">Archived</a>.</span>
+  <span data-lang="cn">论文阅读记录（共 {{ archived_posts.size }} 篇）已归档至 <a href="{{ '/ARCHIVED' | relative_url }}">Archived</a>。</span>
+</p>
+{% endif %}
+{% endunless %}

@@ -1,190 +1,166 @@
 ---
 layout: post
 title: Masked Autoencoders Are Scalable Vision Learners
-subtitle: 凯明最新劲爆力作
-tags: [deep learning, kaiming]
+archived: true
+tags: [paper reading, deep learning, vision, kaiming]
 ---
 
-# 〇. Autoencoder [[1]](https://blog.csdn.net/qq_37233260/article/details/119805253) 
+> **Paper:** *Masked Autoencoders Are Scalable Vision Learners* (CVPR 2022, Kaiming He et al.)
 
-Auto-encoder是一个基本的**生成模型**，更重要的是它提供了一种encoder-decoder的框架思想，广泛的应用在了许多模型架构中。简单来说，Auto-encoder可以看作是如下的结构：
+## 0. Background: Autoencoder
 
-1. Encoder(编码器)：它可以把原先的图像压缩成更低维度的向量。
-2. Decoder(解码器)：它可以把压缩后的向量还原成图像，通常它们使用的都是神经网络。
+Autoencoder（自编码器）是一类经典的生成与表征学习框架，提供了 **Encoder-Decoder（编码器-解码器）** 的基本范式：
 
-Encoder接收一张图像（或是其他类型的数据）（hidden layer）输出一个低维的vector，它也可称为Embedding或者code，然后将vector输入到Decoder中就可以得到重建后的图像，**希望它和输入图像越接近越好**，即最小化重建误差（reconstruction error）。Auto-encoder本质上就是一个自我压缩和解压的过程。具体如下图：
+1. **Encoder（编码器）**：将原始高维输入（如图像）压缩映射为低维潜向量（Embedding / Latent Code）。
+2. **Decoder（解码器）**：将压缩后的潜向量重构还原为原始输入空间，并通过最小化重构误差（Reconstruction Error）完成无监督联合训练。
 
-- 第一个流程图：假设输入是一张图片，有784个像素，输入一种network的Encoder（编码器）后，输出一组远小于784的code vector，认为这是一种紧凑的表示。
-- 第二个流程图：输入是一组code vector，经过network的Decoder（解码器）之后可以输出原始图片。
+其中，**去噪自编码器（Denoising Autoencoder, DAE）** 通过主动破坏输入信号（例如随机屏蔽像素或去掉颜色通道），迫使模型从受损输入中恢复出原始未损坏的信号，从而学习更鲁棒的表征。
 
-两者单独来看都是无监督学习，不能独立训练，因为不知道输出是什么。所以将两者结合起来训练。
+---
 
-**去噪自编码器(DAE)**是一类破坏输入信号，并学习来重建原始未损坏信号的自编码器。一系列方法可以被认为是不同种类的DAE，例如，屏蔽像素或去除颜色通道。
-
-# Ⅰ. Abstract
+## I. Abstract
 
 > This paper shows that masked autoencoders (MAE) are scalable self-supervised learners for computer vision. Our MAE approach is simple: **we mask random patches of the input image and reconstruct the missing pixels**. It is based on two core designs. First, we develop an asymmetric encoder-decoder architecture, with an encoder that operates only on the visible subset of patches (without mask tokens), along with a lightweight decoder that reconstructs the original image from the latent representation and mask tokens. Second, we find that masking a high proportion of the input image, e.g., 75%, yields a nontrivial and meaningful self-supervisory task. Coupling these two designs enables us to train large models efficiently and effectively: we accelerate training (by 3× or more) and improve accuracy. Our scalable approach allows for learning high-capacity models that generalize well: e.g., a vanilla ViT-Huge model achieves the best accuracy (87.8%) among methods that use only ImageNet-1K data. Transfer performance in downstream tasks outperforms supervised pretraining and shows promising scaling behavior.
 
-本文表明，掩码自动编码器 (MAE) 是用于计算机视觉的可扩展自我监督学习器。我们的 MAE 方法很简单：我们屏蔽了输入图像的随机patch并重建缺失的像素。它基于两种核心设计。首先，我们开发了一种非对称编码器-解码器架构，其编码器仅对可见patch子集（没有掩码标记）进行操作，以及一个轻量级解码器，它从潜在表示和掩码标记重建原始图像。其次，我们发现掩蔽大部分输入图像，例如 75%，会产生一项非平凡且有意义的自我监督任务。耦合这两种设计使我们能够高效有效地训练大型模型：我们加速训练（超过 3 倍或更多）并提高准确性。我们的可扩展方法允许学习能够很好地泛化的高容量模型：例如，在仅使用 ImageNet-1K 数据的方法中，vanilla Vit-Rouge 模型实现了最佳准确度 (87.8%)。下游任务中的迁移性能优于监督预训练，并且能够有希望扩招到更大规模的模型中。
+本文提出了面向计算机视觉的可扩展自监督学习方法 **MAE（Masked Autoencoder，掩码自编码器）**：随机遮蔽输入图像的大部分区域（patch），并重建缺失区域的像素值。MAE 围绕两项核心设计展开：
 
+1. **非对称编解码架构**：编码器仅处理可见的图像块（不包含 mask token），大幅降低计算开销；由一个轻量级解码器结合潜表示与 mask token 重建原图像素。
+2. **极高的掩码比例（如 75%）**：由于图像空间存在极高冗余，高比例掩码能构造出真正具有挑战性、需要语义理解的自监督代理任务。
 
+两项设计协同作用，使大模型预训练提速 **3 倍以上**，同时显著提升下游表征精度：仅使用 ImageNet-1K 数据训练的 ViT-Huge 取得了 87.8% 的优异准确率，并在目标检测、语义分割等下游迁移任务中超越有监督预训练。
 
-# Ⅱ. Contributions
+---
 
-<center><img src="/assets/img/posts/image-20231017153918052.png" alt="image-20231017153918052" /></center>
+## II. Contributions & Insights
 
-<center><img src="/assets/img/posts/image-20231017155353217.png" alt="image-20231017155353217" /></center>
+<figure>
+  <img src="/assets/img/posts/image-20231017153918052.png" alt="MAE architecture overview" loading="lazy">
+  <figcaption>图 1：MAE 非对称编解码架构示意图</figcaption>
+</figure>
 
-<center><img src="/assets/img/posts/image-20231017155416570.png" alt="image-20231017155416570" /></center>
+<figure>
+  <img src="/assets/img/posts/image-20231017155353217.png" alt="MAE reconstruction examples on ImageNet" loading="lazy">
+  <img src="/assets/img/posts/image-20231017155416570.png" alt="MAE reconstruction examples on COCO" loading="lazy">
+  <figcaption>图 2 & 图 3：高掩码率（75%–80%）下的 MAE 像素重建效果示例</figcaption>
+</figure>
 
-**Enlightenments**：
+文章在对比 NLP 与 CV 的掩码自监督任务时指出了几个关键洞察：
 
-1. 随着ViT的提出，将mask tokens和positional embeddings从NLP引入了Vision邻域。
-2. 与NLP相比，Vision的信息空间的信息密度更加稀疏。比如在从句子中预测缺失的的几个词时，需要进行相当复杂的语义理解；但是在Vision中，当我们从几个patch还原整个图片时，考虑的语义信息很少，大多时候只需要考虑空间信息。文章设计了这样的几个任务，如图2-4。
-3. 自动编码器的解码器将潜在表示映射回输入，但是NLP和Vision的Decoder扮演的角色不一样。在视觉上，解码器重建像素，因此其输出的语义水平低于普通识别任务。这与语言相反，在语言中，解码器预测包含丰富语义信息的缺失单词。虽然在BERT中，解码器可能是微不足道的MLP，但我们发现，对于图像，解码器的设计在决定学习到的潜在表征的语义水平方面起着关键作用。
+1. **信息密度的差异**：自然语言是高度浓缩的离散符号，遮蔽少量词（如 BERT 的 15%）就足够迫使模型学习复杂语义；而图像属于连续自然信号，相邻像素空间冗余极高，如果只遮蔽一小部分，模型无需理解高层语义、仅靠局部纹理插值即可蒙混过关。因此视觉掩码需要极高的掩码比例（75%）来消除冗余。
+2. **解码器角色的不同**：在 BERT 中，解码器预测的是富含语义的离散词元，因此只需简单 MLP；但在视觉中，解码器重建的是低语义层次的像素空间，解码器的设计会直接影响编码器潜表征的语义抽象水平。
+3. **非对称效率优势**：将大量 mask token 推迟到轻量级解码器中引入，使得重量级 ViT 编码器只需处理 25% 的可见 patch，预训练速度提升超过 3 倍且显存开销大幅下降，使大规模 ViT 扩展成为可能。
 
-因此文章提出了一种简单、有效、可扩展的掩码自编码器(MAE)用于视觉表示学习。我们的MAE从输入图像中**屏蔽随机patch**，并在像素空间中重建缺失的patch。它具有非对称编解码器设计。我们的编码器仅对patch的可见子集(没有masked)进行操作，我们的解码器是轻量级的，可以从latent representation和masked token一起重建输入(图1)。将masked token转移到我们的非对称编码器-解码器中的小型解码器中，可以大大减少计算量。在这种设计下，非常高的掩蔽比(如75%)可以实现以下比较好的效果：**1.**优化了精度 **2.**同时允许编码器只处理一小部分(例如，25%)的patch。这可以将总体预训练时间减少3倍或更多，同样减少内存消耗，使我们能够轻松地将MAE扩展到大型模型。
+---
 
-# Ⅲ. Related [[2]](https://www.zhihu.com/question/498364155/answer/2240224120)
+## III. Related Work Evolution
 
-## 3.1 iGPT
+在梳理 MAE 之前，可以结合相关工作看这一脉络的演进（参考自知乎相关讨论）：
 
-OpenAI是一个想把一切GPT化的公司，到了图像这里，自然的想法就是用GPT来训一个图像模型。但是图像是个三维的数据（长x宽x通道），不像文字一样可以变成一维向量的序列。如果直接把图像的三维矩阵拼成二维也可以，但这样数量就太多了。于是iGPT就想到了一个方法，把图像马赛克掉，变成一个个色块，数量一下就减少了，可以像NLP一样愉快地输入到Transformer了：
+### 3.1 iGPT
 
-<center><img src="/assets/img/posts/image-20231017171107668.png" alt="image-20231017171107668" /></center>
+OpenAI 的 iGPT 尝试把图像重采样成类似色块的离散序列送入 Transformer 做自回归 / BERT 式预训练，但由于像素色块序列过长、图像分辨率被大幅压缩（形似打码），从输入端就损失了大量细节信息。
 
-解决这个核心难点之后就很愉快了，可以无脑用GPT和BERT啦。最后实验下来，BERT在两个数据集的平均表现比GPT差一点点（橙色）：
+<figure>
+  <img src="/assets/img/posts/image-20231017171107668.png" alt="iGPT input mosaic representation" loading="lazy">
+  <img src="/assets/img/posts/image-20231017171213482.png" alt="iGPT pretraining comparison" loading="lazy">
+</figure>
 
-<center><img src="/assets/img/posts/image-20231017171213482.png" alt="image-20231017171213482" /></center>
+### 3.2 ViT (Masked Patch Prediction)
 
-而且BERT因为[mask](https://www.zhihu.com/search?q=mask&search_source=Entity&hybrid_search_source=Entity&hybrid_search_extra={"sourceType"%3A"answer"%2C"sourceId"%3A2240224120})的方式，存在训练预测不一致的问题，OpenAI尝试对测试数据随机mask 5个token，最终ImageNet结果果然上升了一些（红色）。但还是改变不了OpenAI要用GPT统治一切的事实，这篇文章还是用[GPT-2](https://www.zhihu.com/search?q=GPT-2&search_source=Entity&hybrid_search_source=Entity&hybrid_search_extra={"sourceType"%3A"answer"%2C"sourceId"%3A2240224120})（摊手。
+ViT 将图像划分为固定大小的 patch 并线性投影为 token，配合位置编码优雅地接入 Transformer。实际上 ViT 在论文附录中也尝试过遮蔽 50% patch 并预测像素均值、马赛克或像素值（L2 损失），但当年并未取得超越有监督预训练的效果（主要受限于掩码比例、解码器结构及优化策略）。
 
-iGPT虽然尝试过形式与BERT接近的预训练，但却连一个MAE的关键点都没碰到。其中我觉得问题最大的主要是这个马赛克操作，就拿文中贴的例子来看，都被马赛克成那样子了，还学习什么呢。。。虽然事实证明还是有效果的，但还是从输入上就降低了模型的拟合能力。
+<figure>
+  <img src="/assets/img/posts/image-20231017171446756.png" alt="ViT architecture" loading="lazy">
+  <img src="/assets/img/posts/image-20231017171624478.png" alt="MAE masking ratio ablation" loading="lazy">
+</figure>
 
-但别急，这个问题马上就被解决了。
+### 3.3 BEiT
 
-## 3.2 ViT
+BEiT 沿用了 BERT 思路，借助预先训练好的 dVAE tokenizer 将图像 patch 离散化为 visual token，然后遮蔽最多 40% 的 patch 并预测离散词元 ID。BEiT 同样实验过直接回归像素，但效果出现下降——当时猜测是直接回归像素会让编码器最后几层过于关注局部细节；而 MAE 通过**独立非对称解码器**漂亮地化解了这一矛盾。
 
-第二个出场的嘉宾，就是红遍大江南北的Vision Transformer——ViT。
+<figure>
+  <img src="/assets/img/posts/image-20231017172345508.png" alt="BEiT pipeline" loading="lazy">
+</figure>
 
-它对上面问题的解决办法，就是思想上借鉴了CNN的局部特征抽取，把图片分割成一个个[patch](https://www.zhihu.com/search?q=patch&search_source=Entity&hybrid_search_source=Entity&hybrid_search_extra={"sourceType"%3A"answer"%2C"sourceId"%3A2240224120})，再通过线性映射成一个类似NLP的token embedding。同时为了保留位置信息，加上了可学习的[position embedding](https://www.zhihu.com/search?q=position embedding&search_source=Entity&hybrid_search_source=Entity&hybrid_search_extra={"sourceType"%3A"answer"%2C"sourceId"%3A2240224120})。
+---
 
-<center><img src="/assets/img/posts/image-20231017171446756.png" alt="image-20231017171446756" /></center>
+## IV. MAE Approach
 
-从ViT开始，CVer们终于可以更优雅地使用Transformer了。然而ViT的实验还是跟传统CV一样，进行有监督的预训练。为什么不试试MLM呢？其实他们试过了，但效果不好，所以没重点放出来。
+### 4.1 Masking
 
-在附录中，ViT其实尝试过三种预训练方法，首先mask掉50%的patch，然后：
+与 ViT 一致，将图像均匀切分为互不重叠的 patch 网格，按**均匀分布进行无放回随机采样（Random Sampling）**并遮蔽高比例（如 75%）的 patch。高掩码率有效消除了空间冗余，避免通过邻近像素外推就能轻松作答；均匀采样则避免了图像中心区域被过度聚焦的偏差。
 
-1. 只预测patch的mean color
-2. 只预测一个马赛克版的patch
-3. 用L2损失预测所有pixel
+### 4.2 MAE Encoder
 
-第三种方法真的很接近有木有！！！然而实验发现第三种更差一些，第一种最好，但也比有监督的落后4个点。
+编码器是一个标准 ViT，但**只接收未被遮蔽的可见 patch**。将可见 patch 经线性投影并叠加位置编码后送入 Transformer 块。由于仅需计算约 25% 的 token，编码器的计算量与显存消耗大幅降低。
 
-看到这里，如果去翻翻MAE的分析实验，就会发现MAE mask 50%之后的效果也很好：
+### 4.3 MAE Decoder
 
-<center><img src="/assets/img/posts/image-20231017171624478.png" alt="image-20231017171624478" /></center>
+解码器同时接收两类输入：（1）编码器输出的可见 patch 潜表示；（2）共享的可学习 **mask token** 向量（代表待预测的缺失位置）。为完整序列的所有 token 重新加上位置编码，以指明各个 mask token 在原图中的二维坐标，随后经过若干 Transformer 块进行重建。
 
-## 3.3 BEiT
+由于解码器仅在预训练阶段使用（下游任务只保留编码器），它可以设计得非常轻量化——默认配置仅 8 层、宽度 512 维，单 token 计算量不到 ViT-Large 编码器的 10%。
 
-第三位出场的嘉宾是BEiT，微软今年年中的工作，作者之一是知乎的[董力](https://www.zhihu.com/search?q=董力&search_source=Entity&hybrid_search_source=Entity&hybrid_search_extra={"sourceType"%3A"answer"%2C"sourceId"%3A2240224120})大佬。
+### 4.4 Reconstruction Target
 
-BEiT的形式同样很接近BERT，只不过用了一个dVAE对patch进行离散化（就像NLP的token也是离散化的）。dVAE需要先在语料上训练出一个encoder和一个decoder，encoder用来当作tokenizer，把图像离散化（对应一个个patch），然后给Transformer输入patch，预测离散后的图像，再用decoder还原。
+解码器最后通过一层线性投影输出每个被遮蔽 patch 的像素值向量，并计算像素空间上的**均方误差（MSE）**，且**仅在被遮蔽的 patch 上计算损失**（与 BERT 一致）。
 
-<center><img src="/assets/img/posts/image-20231017172345508.png" alt="image-20231017172345508" /></center>
+作者还对比了**逐 patch 像素归一化（normalized pixels）**变体：计算每个 patch 内像素的均值和标准差并对目标像素做标准化，实验证明这能局部增强对比度并进一步提升表征质量。
 
-在预训练阶段，最多会mask 40%的patch（同样很接近MAE了）。
+### 4.5 Simple Implementation
 
-另外，**作者们其实也试过复原pixel，但效果会有1.8%的下降。对于这个现象，BEiT给出的猜想是，就像多层CNN一样，编码器最终得到的应该是一个更全局、高维的表示，而复现pixel会让后几层太关注局部细节**。
+MAE 的实现无需任何稀疏张量算子：
 
-# Ⅳ. MAE Approach
+1. 为所有 patch 生成 token 并加上位置编码；
+2. 随机打乱（shuffle）token 列表，截取前 25% 送入编码器；
+3. 编码完成后拼上 mask token 列表，并按逆置换（unshuffle）恢复原始空间顺序；
+4. 加上解码器位置编码后送入轻量解码器重建像素。
 
-我们的掩码自编码器(MAE)是一种简单的自编码方法，可以在给定部分观测值的情况下重建原始信号。像所有的自编码器一样，我们的方法有一个编码器，将观察到的信号映射到潜在表示，以及一个解码器，从潜在表示重建原始信号。与经典的自编码器不同，我们采用非对称设计，允许编码器仅对部分观察到的信号(没有掩码令牌)进行操作，并采用轻量级解码器，从潜在表示和掩码令牌重建完整信号。图1说明了下面介绍的思想。
+整个过程仅涉及极快的张量索引与重排操作，几乎没有额外开销。
 
-##### Masking. 
+---
 
-跟ViT一样将图片均匀分成多个patch，随机选取patch进行mask，不进行替换，遵循均匀分布。称为"random sampling".
+## V. ImageNet Experiments
 
-具有高mask比(即去除斑块的比例)的随机采样在很大程度上消除了冗余，从而创建了一个不能通过从可见的邻近斑块外推轻松解决的任务(见图2 - 4)。均匀分布防止了潜在的中心偏差(即在图像中心附近有更多的掩蔽斑块)。最后，高度稀疏的输入为设计高效的编码器创造了机会，下面将介绍。
+实验使用 ViT-Large（ViT-L/16）作为消融主干网络。相比从头训练容易过拟合的 ViT-L，经 MAE 预训练后微调的准确率大幅领先：
 
+<figure>
+  <img src="/assets/img/posts/image-20231017181716263.png" alt="ViT-L from scratch vs MAE fine-tuning" loading="lazy">
+</figure>
 
+### 5.1 Main Properties
 
-##### MAE encoder.
+#### Masking Ratio
 
-编码器是一个ViT，但是只会输入可见的、未被masked的patch。然后通过一个线性函数将位置编码嵌入到patch，然后输入一系列Tranformer中去。但是我们只需要输入完整集的一小部分（可见部分），使得运算量和运算难度大幅降低。
+实验表明最佳掩码比例高达 **75%**，在 Linear Probing 与 Fine-tuning 两项评估下均表现最优，这与 BERT 的 15% 以及此前视觉研究常用的 20%–50% 形成鲜明对比。
 
+<figure>
+  <img src="/assets/img/posts/image-20231017181931132.png" alt="Masking ratio effect on fine-tuning and linear probing" loading="lazy">
+</figure>
 
+#### Decoder Design
 
-##### MAE decoder.
+默认 MAE 解码器非常轻量，仅包含 8 个 Transformer 块、隐藏维度为 512-d（见表 1 灰色高亮行），每个 token 的 FLOPs 仅为 ViT-L（24 层、1024-d）的 9% 左右。因此即便解码器需要处理全部 token，它在总计算量中依然只占很小比例。
 
-解码器输入(i) encoded visible patches and (ii) mask tokens.如图一。每个mask token是一个共享的可学习向量，表示存在待预测的缺失补丁。我们为这个完整集合中的所有标记添加位置嵌入;如果没有这个，掩码令牌将没有关于它们在图像中的位置的信息。解码器有另一系列的Transformer块。
+<figure>
+  <img src="/assets/img/posts/image-20231017183521912.png" alt="Decoder depth and width ablation" loading="lazy">
+</figure>
 
-MAE解码器仅在预训练期间用于执行图像重建任务（仅使用编码器来生成用于识别的图像表示）。因此，解码器架构可以以独立于编码器设计的方式灵活设计。我们尝试了非常小的解码器，比编码器更窄更浅。例如，我们的默认解码器每个令牌的计算量 &lt;10%。通过这种非对称设计，全套令牌仅由轻量级解码器处理，这显着减少了预训练时间。
+#### Mask Token
 
-##### Reconstruction target.
+不在编码器中放入 `[M]` mask token、而是推迟到轻量解码器中使用，是 MAE 的关键效率设计。表 1c 显示该设计不仅将整体预训练 FLOPs 降低了 3.3 倍（实际时钟加速达 2.8 倍），而且精度还略有提升。
 
-MAE会输出被masked的patch的像素值，通过一个像素值向量代表一个patch。解码器的最后一层是一个线性投影，其输出通道的数量等于一个patch中的像素值的数量。解码器的输出被reshape以形成重建图像。我们的损失函数计算像素空间中重建图像和原始图像之间的均方误差(MSE)。我们只在masked patch上计算损失，类似于 BERT。
+<figure>
+  <img src="/assets/img/posts/image-20231017184706232.png" alt="Mask token and reconstruction target ablations" loading="lazy">
+</figure>
 
-我们还研究了一种变体，其重建目标是每个掩码补丁的归一化像素值。具体来说，我们计算补丁中所有像素的均值和标准差，并使用它们来规范化这个补丁。在我们的实验中，使用归一化像素作为重建目标可以提高表示质量。
+#### Reconstruction Target
 
-##### Simple implementation.
+表 1d 对比了不同重建目标：对每个 patch 做像素归一化能有效提升准确率；而使用 PCA 系数则导致精度下降，说明保留高频细节对于视觉表征学习是有益的。此外，直接预测像素省去了 BEiT 中耗时且依赖海量额外数据的 dVAE 分词器预训练阶段。
 
-MAE不需要任何专门的稀疏操作。首先，我们为每个输入补丁生成一个标记(通过添加位置嵌入的线性投影)。接下来，我们随机打乱令牌列表，并根据屏蔽比率删除列表的最后一部分。这个过程为编码器生成一小部分标记，相当于采样补丁而不进行替换。编码后，我们将一个掩码令牌列表添加到编码补丁列表中，并取消这个完整列表(反转随机洗牌操作)，以使所有令牌与其目标对齐。解码器应用于这个完整的列表(添加了位置嵌入)。如前所述，不需要稀疏操作。这个简单的实现引入的开销可以忽略不计，因为变换和解变换操作非常快。
+#### Mask Sampling Strategy
 
-# Ⅴ. ImageNet Experiments
+在随机采样（Random）、分块采样（Block-wise）和网格采样（Grid-wise）三种掩码策略中：**简单随机采样**在 75% 高掩码率下取得了最佳的表征质量与加速收益。分块采样在 75% 比例下过难导致退化，而规则网格采样又过于简单、容易通过插值完成，不利于学到强语义特征。
 
-**Baseline: ViT-Large.** 我们使用viti - large (viti - l /16)[16]作为消融研究的主干。viti - l非常大(比ResNet-50[25]大一个数量级)，容易过拟合。以下是从头开始训练的ViT-L与根据基线MAE进行微调的ViT-L的比较:
+### 5.2 Summary
 
-![image-20231017181716263](/assets/img/posts/image-20231017181716263.png)
-
-## 4.1. Main Properties
-
-##### Masking ratio.
-
-图5显示了掩蔽比的影响。最佳比例高得惊人。75%的比例对线性探测和微调都很好。这种行为与BERT相反，BERT的典型掩蔽比为15%。我们的掩蔽率也远高于计算机视觉领域的相关研究[6,16,2](20% ~ 50%)。
-
-<center><img src="/assets/img/posts/image-20231017181931132.png" alt="image-20231017181931132" /></center>
-
-##### Decoder design.
-
-Overall, our default MAE decoder is lightweight. It has 8 blocks and a width of 512-d ( gray in Table 1). It only has 9% FLOPs per token vs. ViT-L (24 blocks, 1024-d). As such, while the decoder processes all tokens, it is still a small fraction of the overall compute.
-
-<center><img src="/assets/img/posts/image-20231017183521912.png" alt="image-20231017183521912" /></center>
-
-##### Mask token.
-
-我们的MAE的一个重要设计是跳过编码器中的mask token[M]，并稍后在轻量级解码器中应用它。表1c研究了这种设计。
-
-此外，通过跳过编码器中的掩码令牌，我们大大减少了训练计算。在表1c中，我们将总体训练FLOPs降低了3.3倍。在我们的实现中，这导致了2.8倍的时钟加速(见表2)。
-
-<center><img src="/assets/img/posts/image-20231017184706232.png" alt="image-20231017184706232" /></center>
-
-##### Reconstruction target.
-
-我们在表1d中比较了不同的重建目标。到目前为止，我们的结果是基于没有(每个补丁)规范化的像素。使用带有归一化的像素可以提高精度。这种逐补丁归一化在局部增强了对比度。在另一种变体中，我们在patch空间中执行PCA，并使用最大的PCA系数(这里是96)作为目标。这样做会降低准确性。两个实验都表明高频分量在我们的方法中是有用的。
-
-我们基于像素的MAE比标记化简单得多。dVAE标记器需要更多的预训练阶段，这可能取决于额外的数据(250M图像[50])。dVAE编码器是一个大型卷积网络(ViT-L的40% FLOPs)，并且增加了不小的开销。使用像素不会受到这些问题的困扰。
-
-##### Data augmentation.
-
-omiited.
-
-##### Mask sampling strategy.
-
-在表1f中，我们比较了不同的掩码采样策略，如图6所示。[2]中提出的逐块屏蔽策略倾向于去除大块(图6中间)。我们的具有块屏蔽的MAE在50%的比例下工作得相当好，但在75%的比例下会退化。该任务比随机抽样更难，因为观察到更高的训练损失。重建的图像也更加模糊。我们还研究了网格智能采样，它定期保持每四个补丁中的一个(图6右)。这是一个更简单的任务，训练损失更小。重建更加清晰。但是，表示质量较低。简单随机抽样最适合我们的MAE。它允许更高的掩蔽比，这提供了更大的加速效益，同时也享有良好的准确性。
-
-##### Training schedule.
-
-omitted.
-
-## 4.2 Comparisons with Previous Results
-
-**Omitted.**
-
-## 4.3. Partial Fine-tuning
-
-**Omitted.**
-
-# Ⅴ. Transfer Learning Experiments
-
-Omitted.
+除上述消融外，原文还验证了 ViT-Base / ViT-Large / ViT-Huge 的扩展曲线、部分微调（Partial Fine-tuning）策略，并在 COCO 目标检测/实例分割、ADE20K 语义分割等下游迁移任务上全面超越了有监督预训练基线，展现出良好的可扩展性（Scaling Behavior）。

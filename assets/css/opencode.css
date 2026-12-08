@@ -1813,6 +1813,60 @@ body:not(:has(.oc-layout)) footer {
   line-height: 1.75;
 }
 
+.blog-post blockquote p:first-child {
+  margin-top: 0;
+}
+
+.blog-post blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.blog-post figure {
+  margin: 1.5rem auto;
+  text-align: center;
+}
+
+.blog-post img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.25rem auto;
+  border-radius: 6px;
+  border: 1px solid var(--oc-border);
+}
+
+.blog-post figure img {
+  margin: 0 auto 0.55rem;
+}
+
+.blog-post figcaption {
+  font-size: 0.875rem;
+  color: var(--oc-text-secondary);
+  line-height: 1.55;
+  max-width: 42rem;
+  margin: 0 auto;
+}
+
+.blog-post table {
+  width: auto;
+  max-width: 100%;
+  margin: 1.4rem auto;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+
+.blog-post th,
+.blog-post td {
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--oc-border);
+  text-align: left;
+}
+
+.blog-post th {
+  background: var(--oc-bg-alt);
+  font-weight: 600;
+}
+
 /* --- Tags label --- */
 .blog-tags span {
   font-family: var(--oc-mono) !important;
@@ -2128,8 +2182,22 @@ html.lang-cn [data-lang="en"] {
 .oc-post-tags {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
   margin-top: 0.9rem;
+}
+
+.oc-post-tags a,
+.post-tags a.oc-tag {
+  text-decoration: none;
+}
+
+.oc-archived-callout {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--oc-border);
+  font-size: 0.92rem;
+  color: var(--oc-text-secondary);
 }
 
 .oc-post-aside {
