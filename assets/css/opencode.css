@@ -2196,8 +2196,41 @@ html.lang-cn [data-lang="en"] {
   margin-top: 1.5rem;
   padding-top: 1rem;
   border-top: 1px dashed var(--oc-border);
-  font-size: 0.92rem;
-  color: var(--oc-text-secondary);
+}
+
+.oc-archived-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.05rem;
+  background: var(--oc-bg-alt);
+  border: 1px solid var(--oc-border);
+  border-radius: var(--oc-radius);
+  text-decoration: none !important;
+  color: var(--oc-text);
+  transition: all var(--oc-transition);
+}
+
+.oc-archived-link:hover {
+  border-color: var(--oc-blue);
+  background: var(--oc-blue-bg);
+}
+
+.oc-archived-title {
+  font-weight: 600;
+  color: var(--oc-heading);
+}
+
+.oc-archived-link:hover .oc-archived-title {
+  color: var(--oc-blue);
+}
+
+.oc-archived-meta {
+  font-family: var(--oc-mono);
+  font-size: 0.78em;
+  color: var(--oc-text-tertiary);
+  white-space: nowrap;
 }
 
 .oc-post-aside {

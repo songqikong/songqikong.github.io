@@ -6,8 +6,5 @@ main:
   - title: "Blog"
     url: /BLOG
 
-  - title: "Archived"
-    url: /ARCHIVED
-
   - title: "Miscellaneous"
     url: /MISCELLANEOUS

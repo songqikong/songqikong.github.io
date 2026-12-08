@@ -34,9 +34,14 @@ layout: acad-single
 {% unless page.archived_only %}
 {% assign archived_posts = site.posts | where: "archived", true %}
 {% if archived_posts.size > 0 %}
-<p class="oc-archived-callout">
-  <span data-lang="en">Paper reading notes ({{ archived_posts.size }}) are kept in <a href="{{ '/ARCHIVED' | relative_url }}">Archived</a>.</span>
-  <span data-lang="cn">论文阅读记录（共 {{ archived_posts.size }} 篇）已归档至 <a href="{{ '/ARCHIVED' | relative_url }}">Archived</a>。</span>
-</p>
+<div class="oc-archived-callout">
+  <a class="oc-archived-link" href="{{ '/ARCHIVED' | relative_url }}">
+    <span class="oc-archived-title">
+      <span data-lang="en">Archived · Paper Reading Notes</span>
+      <span data-lang="cn">归档 · 论文阅读记录</span>
+    </span>
+    <span class="oc-archived-meta">{{ archived_posts.size }} posts &rarr;</span>
+  </a>
+</div>
 {% endif %}
 {% endunless %}
