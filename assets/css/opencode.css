@@ -1551,15 +1551,29 @@ body:not(:has(.oc-layout)) footer {
   }
 }
 
-/* Space between post pagination and footer */
+/* Space between post pagination and comments/footer.
+   Neutralise the base theme's float:left (@include full) and clearfix
+   pseudo-elements (@include clearfix), which otherwise let Gitalk overlap
+   the pager (blocking clicks) and pushed Next Post off the right edge. */
 .pagination.blog-pager {
+  float: none;
+  clear: both;
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
   gap: 8px;
   padding-left: 0;
   list-style: none;
-  margin-bottom: 3rem;
+  margin-bottom: 2.5rem;
+}
+
+.pagination.blog-pager::before,
+.pagination.blog-pager::after {
+  display: none;
+  content: none;
 }
 
 .pagination.blog-pager .page-item {
@@ -1567,9 +1581,17 @@ body:not(:has(.oc-layout)) footer {
   margin-left: 0;
 }
 
+.pagination.blog-pager .page-item.next {
+  margin-left: auto;
+}
+
 .pagination.blog-pager .page-item .page-link {
   display: inline-block;
   margin: 0;
+}
+
+#gitalk-container {
+  clear: both;
 }
 
 @media (max-width: 640px) {
@@ -2698,6 +2720,7 @@ html.dark-theme .gt-container .gt-ico-github svg {
   color: var(--oc-text-secondary);
   border: 1px solid transparent;
   text-decoration: none !important;
+  transform: translateY(-1.5px);
   transition: color var(--oc-transition), background var(--oc-transition), border-color var(--oc-transition);
 }
 
@@ -2712,6 +2735,12 @@ html.dark-theme .gt-container .gt-ico-github svg {
   width: 14px;
   height: 14px;
   display: block;
+}
+
+/* Noto Serif SC glyphs sit slightly higher in their em-box than Newsreader. */
+html.lang-cn .pub-link-icon,
+html.lang-cn .page__content a.pub-link-icon {
+  transform: translateY(-2px);
 }
 
 /* Lightweight click-to-zoom lightbox for publication & photo figures. */

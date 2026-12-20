@@ -24,6 +24,14 @@
     display: flex;
     align-items: flex-start;
     gap: clamp(3.5rem, 6vw, 5.5rem);
+
+    /* Susy's clearfix pseudo-elements become zero-width flex children and
+       add a phantom gap on the right of .page (pushing TOC / dates inward). */
+    &::before,
+    &::after {
+      display: none;
+      content: none;
+    }
   }
 }
 

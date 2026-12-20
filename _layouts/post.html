@@ -76,18 +76,41 @@ layout: acad-default
           {% include social-share.html %}
           {% endif %}
 
+          {% if page.archived %}
+            {% assign pager_posts = site.posts | where: "archived", true %}
+          {% else %}
+            {% assign pager_posts = site.posts | where_exp: "p", "p.archived != true" %}
+          {% endif %}
+          {% assign prev_post = nil %}
+          {% assign next_post = nil %}
+          {% for p in pager_posts %}
+            {% if p.url == page.url %}
+              {% if forloop.index0 > 0 %}
+                {% assign next_idx = forloop.index0 | minus: 1 %}
+                {% assign next_post = pager_posts[next_idx] %}
+              {% endif %}
+              {% assign prev_idx = forloop.index0 | plus: 1 %}
+              {% if prev_idx < pager_posts.size %}
+                {% assign prev_post = pager_posts[prev_idx] %}
+              {% endif %}
+              {% break %}
+            {% endif %}
+          {% endfor %}
+
+          {% if prev_post or next_post %}
           <ul class="pagination blog-pager">
-            {% if page.previous.url %}
+            {% if prev_post %}
             <li class="page-item previous">
-              <a class="page-link" href="{{ page.previous.url | relative_url }}" title="{{ page.previous.title | strip_html | xml_escape }}">&larr; Previous Post</a>
+              <a class="page-link" href="{{ prev_post.url | relative_url }}" title="{{ prev_post.title | strip_html | xml_escape }}">&larr; Previous Post</a>
             </li>
             {% endif %}
-            {% if page.next.url %}
+            {% if next_post %}
             <li class="page-item next">
-              <a class="page-link" href="{{ page.next.url | relative_url }}" title="{{ page.next.title | strip_html | xml_escape }}">Next Post &rarr;</a>
+              <a class="page-link" href="{{ next_post.url | relative_url }}" title="{{ next_post.title | strip_html | xml_escape }}">Next Post &rarr;</a>
             </li>
             {% endif %}
           </ul>
+          {% endif %}
 
           <!-- Gitalk comments -->
           <div id="gitalk-container"></div>
