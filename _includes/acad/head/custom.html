@@ -7,11 +7,18 @@
 <!-- Academicons: ORCID / Google Scholar glyphs used by the author profile -->
 <link rel="stylesheet" href="{{ base_path }}/assets/css/academicons.css"/>
 
-<!-- Webfont via jsDelivr, which is reachable from mainland China; Google
-     Fonts is not. Newsreader is the only family the site uses — Inter was
-     dropped when the type scale went serif, so that request is gone too. -->
+<!-- Webfonts via jsDelivr, which is reachable from mainland China; Google
+     Fonts is not. Newsreader handles Latin glyphs and Noto Serif SC handles
+     CJK glyphs via unicode-range chunked subsets (only used slices download). -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader@5.0.14/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader@5.0.14/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader@5.0.14/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader@5.0.14/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader@5.0.14/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader@5.0.14/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5/700.css">
 
 <script>
   /* Both preferences are applied before first paint to avoid a flash. */
@@ -71,12 +78,13 @@
     html.classList.remove('lang-en', 'lang-cn');
     html.classList.add('lang-' + next);
     localStorage.setItem('oc-lang', next);
-    btn.textContent = next === 'cn' ? 'EN' : '中文';
+    btn.textContent = next === 'cn' ? 'EN' : 'CN';
+    if (typeof updateNav === 'function') updateNav();
   });
 
   window.addEventListener('DOMContentLoaded', function () {
     var btn = document.querySelector('[data-lang-toggle]');
-    if (btn) btn.textContent = document.documentElement.classList.contains('lang-cn') ? 'EN' : '中文';
+    if (btn) btn.textContent = document.documentElement.classList.contains('lang-cn') ? 'EN' : 'CN';
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () {
         if (typeof updateNav === 'function') updateNav();

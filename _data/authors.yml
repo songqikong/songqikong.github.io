@@ -2,9 +2,11 @@
 # Used by _includes/acad/author-profile.html when the page sets `author: <key>`.
 
 carsonkong:
-  name     : "Songqi (Carson) Kong"
-  avatar   : "avatar.png"
-  bio      : "Algorithm Engineer at <a href='https://xgrids.cn/'>XGRIDS</a><br>Agent R&amp;L · 3D Reconstruction · Point Cloud Completion · 3D Perception"
-  location : "Shenzhen, China"
-  email    : "kkanshan@outlook.com"
-  github   : "songqikong"
+  name        : "Songqi (Carson) Kong"
+  avatar      : "avatar.png"
+  bio         : "Algorithm Engineer at <a href='https://xgrids.cn/'>XGRIDS</a><br>Agent R&amp;D · 3D Reconstruction · Point Cloud Completion · 3D Perception"
+  bio_cn      : "<a href='https://xgrids.cn/'>XGRIDS</a> 算法工程师<br>Agent 研发 · 三维重建 · 点云补全 · 三维感知"
+  location    : "Shenzhen, China"
+  location_cn : "中国 · 深圳"
+  email       : "kkanshan@outlook.com"
+  github      : "songqikong"

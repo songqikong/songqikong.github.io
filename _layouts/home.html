@@ -4,7 +4,7 @@ layout: acad-single
 
 {{ content }}
 
-<h1>{{ page.list_heading | default: "Posts" }}</h1>
+{% if page.list_heading %}<h1>{% if page.list_heading_cn %}<span data-lang="en">{{ page.list_heading }}</span><span data-lang="cn">{{ page.list_heading_cn }}</span>{% else %}{{ page.list_heading }}{% endif %}</h1>{% endif %}
 
 {% if page.archived_only %}
   {% assign filtered_posts = site.posts | where: "archived", true %}

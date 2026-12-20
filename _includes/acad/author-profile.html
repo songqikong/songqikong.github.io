@@ -16,13 +16,20 @@
 
   <div class="author__content">
     <h3 class="author__name">{{ author.name }}</h3>
-    {% if author.bio %}<p class="author__bio">{{ author.bio }}</p>{% endif %}
+    {% if author.bio_cn %}
+      <p class="author__bio" data-lang="en">{{ author.bio }}</p>
+      <p class="author__bio" data-lang="cn">{{ author.bio_cn }}</p>
+    {% elsif author.bio %}
+      <p class="author__bio">{{ author.bio }}</p>
+    {% endif %}
   </div>
 
   <div class="author__urls-wrapper">
     <button class="btn btn--inverse">Follow</button>
     <ul class="author__urls social-icons">
-      {% if author.location %}
+      {% if author.location_cn %}
+        <li><i class="fa fa-fw fa-map-marker" aria-hidden="true"></i> <span data-lang="en">{{ author.location }}</span><span data-lang="cn">{{ author.location_cn }}</span></li>
+      {% elsif author.location %}
         <li><i class="fa fa-fw fa-map-marker" aria-hidden="true"></i> {{ author.location }}</li>
       {% endif %}
       {% if author.employer %}

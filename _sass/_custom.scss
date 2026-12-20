@@ -155,11 +155,20 @@ body {
   height: 1.35rem;
 }
 
-/* Dates and venues are the terminal accent: mono, small, quiet. */
+.experience-heading .education-degree {
+  flex: 0 0 auto;
+  color: var(--oc-text-secondary);
+  font-size: 0.94em;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* Dates and venues share the site serif with tabular numerals. */
 .experience-heading span {
   flex: none;
-  font-family: var(--oc-mono);
-  font-size: 0.78em;
+  font-family: var(--oc-serif);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.84em;
   letter-spacing: 0;
   color: var(--oc-text-tertiary);
   white-space: nowrap;
@@ -283,6 +292,11 @@ body {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.25rem;
+  }
+
+  .education-company {
+    flex-wrap: wrap;
+    row-gap: 0.15rem;
   }
 
   .experience-heading span {

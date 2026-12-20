@@ -4,17 +4,17 @@
 
 .page__footer {
   @include clearfix;
-  float: left;
+  float: none;
+  flex-shrink: 0;
   margin-left: 0;
   margin-right: 0;
   width: 100%;
   clear: both;
-  /* Follow links and the copyright line were removed. The remaining bar
-     is short, so keep it in normal flow instead of pinning it to the
-     bottom of a body that no longer reserves space for it. */
+  /* Pinned to the bottom of short viewports by the body flex column;
+     flows below content on tall pages. */
   position: relative;
   height: auto;
-  margin-top: 2em;
+  margin-top: auto;
   /* The theme's own footer grey was too pale to read at 11px, and its
      background/border were literals that ignored the dark theme. */
   color: var(--oc-text-secondary, #64748B);

@@ -125,13 +125,41 @@ layout: acad-default
   (function () {
     var links = document.querySelectorAll('.toc_style a');
     if (!links.length) return;
+    function resolveHeading(href) {
+      if (!href || href.charAt(0) !== '#') return null;
+      var rawId = href.slice(1);
+      var el = document.getElementById(rawId);
+      if (!el) {
+        try { el = document.getElementById(decodeURIComponent(rawId)); } catch (e) {}
+      }
+      return el;
+    }
+
     var map = [];
     links.forEach(function (a) {
-      var id = a.getAttribute('href');
-      if (!id || id.charAt(0) !== '#') return;
-      var el = document.querySelector(id);
+      var el = resolveHeading(a.getAttribute('href'));
       if (el) map.push({ el: el, a: a });
     });
+
+    /* Intercept TOC clicks in capture phase so AcademicPages' jQuery smooth-scroll
+       plugin never parses numeric-start or encoded IDs as CSS selectors. */
+    var tocNav = document.querySelector('.toc_style');
+    if (tocNav) {
+      tocNav.addEventListener('click', function (e) {
+        var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+        if (!a) return;
+        var href = a.getAttribute('href');
+        var target = resolveHeading(href);
+        if (!target) return;
+        e.preventDefault();
+        e.stopPropagation();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (history.replaceState) {
+          history.replaceState(null, '', href);
+        }
+      }, true);
+    }
+
     if (!map.length) return;
 
     function onScroll() {

@@ -120,50 +120,55 @@ html.dark-theme .navbar-custom .dropdown-item:hover {
   color: #E6EDF3 !important;
 }
 
-/* Dark theme toggle button - terminal style */
+/* Theme toggle button */
 .oc-term-btn {
-  background: none;
-  border: 1px solid var(--oc-blue-border);
-  border-radius: 4px;
+  background: transparent;
+  border: 1px solid var(--oc-border);
+  border-radius: 6px;
   width: 36px;
   height: 32px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--oc-blue);
-  font-family: var(--oc-mono);
-  font-size: 16px;
+  color: var(--oc-text-secondary);
   line-height: 1;
-  transition: all var(--oc-transition);
+  transition: color var(--oc-transition), background var(--oc-transition), border-color var(--oc-transition), transform var(--oc-transition);
   position: relative;
   padding: 0;
 }
 
 .oc-term-btn:hover {
   background: var(--oc-blue-bg);
-  border-color: var(--oc-blue);
-  box-shadow: 0 0 8px var(--oc-blue-glow);
+  border-color: var(--oc-blue-border);
+  color: var(--oc-blue);
 }
 
 .oc-term-btn:active {
   transform: scale(0.95);
 }
 
-.oc-term-btn-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  font-size: 20px;
-  line-height: 1;
+.oc-term-btn:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
 }
 
-html.dark-theme .oc-term-btn .icon-sun { display: inline-block; }
+.oc-term-btn:focus-visible {
+  outline: 2px solid var(--oc-blue-border);
+  outline-offset: 2px;
+}
+
+.oc-term-btn-icon {
+  display: none;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+html.dark-theme .oc-term-btn .icon-sun { display: block; }
 html.dark-theme .oc-term-btn .icon-moon { display: none; }
 html:not(.dark-theme) .oc-term-btn .icon-sun { display: none; }
-html:not(.dark-theme) .oc-term-btn .icon-moon { display: inline-block; }
+html:not(.dark-theme) .oc-term-btn .icon-moon { display: block; }
 
 /* Hamburger button inherits .oc-term-btn sizing */
 
@@ -291,6 +296,7 @@ html.dark-theme .oc-avatar:hover {
    ============================================ */
 .oc-layout {
   width: 100%;
+  flex: 1 0 auto;
   /* Auto-height with a viewport-sized floor. It used to be a fixed
      100vh-50px box with an inner scroll container, which assumed the old
      50px Bootstrap navbar; the AcademicPages masthead is taller and the
@@ -364,7 +370,7 @@ body:has(.oc-layout) .container-fluid[role="main"] > .row > [class*="col-"] {
   display: flex;
   align-items: center;
   gap: 16px;
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
   font-size: 13px;
   color: var(--oc-text-secondary);
 }
@@ -395,21 +401,35 @@ body:has(.oc-layout) .container-fluid[role="main"] > .row > [class*="col-"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
-  border: 1px solid var(--oc-blue-border);
-  background: none;
+  border-radius: 6px;
+  border: 1px solid var(--oc-border);
+  background: transparent;
   color: var(--oc-text-secondary);
   cursor: pointer;
-  transition: all var(--oc-transition);
+  transition: color var(--oc-transition), background var(--oc-transition), border-color var(--oc-transition), transform var(--oc-transition);
   text-decoration: none;
+  padding: 0;
 }
 
 .oc-lang-btn:hover,
 .oc-lang-btn.active {
-  background: var(--oc-blue);
-  color: #fff;
-  border-color: var(--oc-blue);
-  box-shadow: 0 0 8px var(--oc-blue-glow);
+  background: var(--oc-blue-bg);
+  color: var(--oc-blue);
+  border-color: var(--oc-blue-border);
+}
+
+.oc-lang-btn:active {
+  transform: scale(0.95);
+}
+
+.oc-lang-btn:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+.oc-lang-btn:focus-visible {
+  outline: 2px solid var(--oc-blue-border);
+  outline-offset: 2px;
 }
 
 .oc-status-dot {
@@ -433,7 +453,7 @@ body:has(.oc-layout) .container-fluid[role="main"] > .row > [class*="col-"] {
 }
 
 .oc-status-text {
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
   font-size: 12px;
   color: #22C55E;
 }
@@ -501,7 +521,7 @@ body:has(.oc-layout) .container-fluid[role="main"] > .row > [class*="col-"] {
 }
 
 .oc-avatar-info .oc-handle {
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
   font-size: 12px;
   color: var(--oc-text-secondary);
 }
@@ -514,7 +534,7 @@ body:has(.oc-layout) .container-fluid[role="main"] > .row > [class*="col-"] {
 }
 
 .oc-sidebar-label {
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
@@ -551,8 +571,8 @@ body:has(.oc-layout) .container-fluid[role="main"] > .row > [class*="col-"] {
 }
 
 .oc-tag {
-  font-family: var(--oc-mono);
-  font-size: 11px;
+  font-family: var(--oc-serif);
+  font-size: 11.5px;
   padding: 2px 8px;
   border-radius: 4px;
   background: var(--oc-blue-bg);
@@ -579,7 +599,7 @@ body:has(.oc-layout) .container-fluid[role="main"] > .row > [class*="col-"] {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
   font-size: 12px;
   color: var(--oc-text-secondary);
   text-decoration: none;
@@ -611,7 +631,7 @@ body:has(.oc-layout) .container-fluid[role="main"] > .row > [class*="col-"] {
 
 /* Section header - terminal style */
 .oc-section-header {
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
   font-size: 13px;
   color: var(--oc-text-tertiary);
   display: flex;
@@ -692,7 +712,7 @@ body:has(.oc-layout) .container-fluid[role="main"] > .row > [class*="col-"] {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
   font-size: 16px;
   font-weight: 700;
   color: var(--oc-blue);
@@ -724,13 +744,14 @@ body:has(.oc-layout) .container-fluid[role="main"] > .row > [class*="col-"] {
 }
 
 .oc-blog-mini-date {
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
+  font-variant-numeric: tabular-nums;
   font-size: 10px;
   color: var(--oc-text-tertiary);
 }
 
 .oc-blog-more {
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
   font-size: 11px;
   color: var(--oc-text-secondary);
 }
@@ -771,7 +792,7 @@ body:has(.oc-layout) .container-fluid[role="main"] > .row > [class*="col-"] {
 }
 
 .oc-card-title {
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
@@ -788,8 +809,8 @@ body:has(.oc-layout) .container-fluid[role="main"] > .row > [class*="col-"] {
 }
 
 .oc-badge {
-  font-family: var(--oc-mono);
-  font-size: 10px;
+  font-family: var(--oc-serif);
+  font-size: 10.5px;
   padding: 2px 8px;
   border-radius: 4px;
   font-weight: 600;
@@ -834,7 +855,7 @@ body:has(.oc-layout) .container-fluid[role="main"] > .row > [class*="col-"] {
 }
 
 .oc-item-marker {
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
   font-size: 11px;
   color: var(--oc-blue);
   flex-shrink: 0;
@@ -930,7 +951,8 @@ body:has(.oc-layout) .container-fluid[role="main"] > .row > [class*="col-"] {
 
 .oc-item-meta {
   grid-area: meta;
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--oc-text-tertiary);
 }
@@ -961,7 +983,8 @@ body:has(.oc-layout) .container-fluid[role="main"] > .row > [class*="col-"] {
 
 .oc-research-venue {
   grid-area: meta;
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 500;
   color: var(--oc-text-tertiary);
@@ -982,7 +1005,7 @@ body:has(.oc-layout) .container-fluid[role="main"] > .row > [class*="col-"] {
   margin-top: 10px;
   padding-top: 8px;
   border-top: 1px dashed var(--oc-border);
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
   font-size: 11px;
   color: var(--oc-text-tertiary);
 }
@@ -1072,8 +1095,9 @@ body:has(.oc-layout) .container-fluid[role="main"] > .row > [class*="col-"] {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--oc-mono);
-  font-size: 12px;
+  font-family: var(--oc-serif);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
   color: var(--oc-text-secondary);
 }
 
@@ -1086,10 +1110,18 @@ body:has(.oc-layout) .container-fluid[role="main"] > .row > [class*="col-"] {
   color: var(--oc-text-tertiary);
 }
 
+.oc-footer-note {
+  font-family: var(--oc-serif);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--oc-text-tertiary);
+  line-height: 1.4;
+}
+
 .oc-cursor {
   display: inline-block;
-  width: 8px;
-  height: 14px;
+  width: 7px;
+  height: 12px;
   background: var(--oc-blue);
   animation: oc-blink 1s step-end infinite;
   vertical-align: middle;
@@ -1371,7 +1403,7 @@ html {
 }
 
 .navbar-custom .nav-link {
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
   font-size: 13px;
   position: relative;
   transition: color 0.2s ease;
@@ -1391,7 +1423,7 @@ html {
   background-color: #1E293B !important;
   border: 1px solid rgba(37, 99, 235, 0.2);
   border-radius: 8px;
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
   font-size: 12px;
 }
 
@@ -1450,8 +1482,8 @@ pre code {
 
 /* --- Blog Tags --- */
 .blog-tags a {
-  font-family: var(--oc-mono);
-  font-size: 11px;
+  font-family: var(--oc-serif);
+  font-size: 11.5px;
   padding: 2px 8px;
   border-radius: 4px;
   background: var(--oc-blue-bg);
@@ -1593,7 +1625,7 @@ body:not(:has(.oc-layout)) footer {
   align-items: center;
   gap: 6px;
   padding: 9px 14px;
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
   font-size: 12px;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -1733,7 +1765,7 @@ body:not(:has(.oc-layout)) footer {
 .blog-post h1::before {
   content: '# ';
   color: var(--oc-blue);
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
   font-weight: 400;
   font-size: 0.85em;
   opacity: 0.85;
@@ -1750,7 +1782,7 @@ body:not(:has(.oc-layout)) footer {
 .blog-post h2::before {
   content: '## ';
   color: var(--oc-blue);
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
   font-weight: 400;
   font-size: 0.85em;
   opacity: 0.85;
@@ -1765,7 +1797,7 @@ body:not(:has(.oc-layout)) footer {
 .blog-post h3::before {
   content: '### ';
   color: var(--oc-blue);
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
   font-weight: 400;
   font-size: 0.85em;
   opacity: 0.85;
@@ -1869,7 +1901,7 @@ body:not(:has(.oc-layout)) footer {
 
 /* --- Tags label --- */
 .blog-tags span {
-  font-family: var(--oc-mono) !important;
+  font-family: var(--oc-serif) !important;
   font-size: 12px !important;
   font-weight: 600 !important;
   color: var(--oc-text-tertiary) !important;
@@ -1877,7 +1909,7 @@ body:not(:has(.oc-layout)) footer {
 
 /* --- Pagination --- */
 .pagination .page-item .page-link {
-  font-family: var(--oc-mono) !important;
+  font-family: var(--oc-serif) !important;
   text-transform: none !important;
   letter-spacing: 0.5px !important;
   font-weight: 600 !important;
@@ -1964,6 +1996,16 @@ body {
   font-weight: 600;
 }
 
+/* Active navigation link */
+.masthead .greedy-nav .masthead__menu-item.is-active a {
+  color: var(--oc-text);
+  font-weight: 500;
+}
+
+.masthead .greedy-nav .visible-links .masthead__menu-item.is-active a::before {
+  transform: scaleX(1);
+}
+
 /* Hover underline: the theme's washed-out grey becomes the accent. */
 .masthead .greedy-nav .visible-links a::before {
   background: var(--oc-blue) !important;
@@ -2004,7 +2046,7 @@ body {
 }
 
 .oc-masthead-actions .oc-lang-btn {
-  width: 44px;
+  width: 36px;
   height: 32px;
 }
 
@@ -2068,8 +2110,9 @@ body {
 /* --- Terminal accents on metadata ------------------------------- */
 .page__meta,
 .page__date {
-  font-family: var(--oc-mono);
-  font-size: 0.72em;
+  font-family: var(--oc-serif);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78em;
   letter-spacing: 0;
   color: var(--oc-text-secondary);
 }
@@ -2090,8 +2133,8 @@ body {
   position: absolute;
   left: 0;
   color: var(--oc-text-tertiary);
-  font-family: var(--oc-mono);
-  font-size: 0.8em;
+  font-family: var(--oc-serif);
+  font-size: 0.85em;
   content: "[*]";
 }
 
@@ -2157,8 +2200,9 @@ html.lang-cn [data-lang="en"] {
    column on the homepage: mono, small, with a single $ prompt on the
    first item rather than one on every field. */
 .oc-post-meta .post-meta {
-  font-family: var(--oc-mono);
-  font-size: 0.78rem;
+  font-family: var(--oc-serif);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.84rem;
   color: var(--oc-text-tertiary);
   white-space: nowrap;
 }
@@ -2227,8 +2271,9 @@ html.lang-cn [data-lang="en"] {
 }
 
 .oc-archived-meta {
-  font-family: var(--oc-mono);
-  font-size: 0.78em;
+  font-family: var(--oc-serif);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.84em;
   color: var(--oc-text-tertiary);
   white-space: nowrap;
 }
@@ -2267,8 +2312,9 @@ html.lang-cn [data-lang="en"] {
 
 .oc-tag-entry time {
   flex-shrink: 0;
-  font-family: var(--oc-mono);
-  font-size: 0.72em;
+  font-family: var(--oc-serif);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78em;
   color: var(--oc-text-tertiary);
   white-space: nowrap;
 }
@@ -2360,7 +2406,7 @@ html.lang-cn [data-lang="en"] {
 }
 
 .oc-blog-thumb-fallback {
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
   font-size: 20px;
   font-weight: 700;
   color: var(--oc-blue);
@@ -2399,7 +2445,8 @@ html.lang-cn [data-lang="en"] {
 }
 
 .oc-blog-date {
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--oc-text-tertiary);
 }
@@ -2420,7 +2467,7 @@ html.lang-cn [data-lang="en"] {
 }
 
 .oc-blog-arrow {
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
   font-size: 16px;
   color: var(--oc-text-tertiary);
   transition: color var(--oc-transition), transform var(--oc-transition);
@@ -2441,7 +2488,7 @@ html.lang-cn [data-lang="en"] {
 }
 
 .oc-blog-page-btn {
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
   font-size: 12px;
   padding: 6px 16px;
   border: 1px solid var(--oc-border);
@@ -2458,7 +2505,8 @@ html.lang-cn [data-lang="en"] {
 }
 
 .oc-blog-page-info {
-  font-family: var(--oc-mono);
+  font-family: var(--oc-serif);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--oc-text-tertiary);
 }
@@ -2481,6 +2529,16 @@ html.dark-theme body,
 html.dark-theme .page {
   background: var(--oc-bg);
   color: var(--oc-text);
+}
+
+html.dark-theme .author__urls .fa {
+  color: var(--oc-text-secondary);
+}
+
+html.dark-theme .author__urls a .fa-github,
+html.dark-theme .author__urls a .fa-github-alt,
+html.dark-theme .author__urls a .fa-github-square {
+  color: currentColor;
 }
 
 html.dark-theme .page__footer a {
@@ -2539,4 +2597,182 @@ html.dark-theme #goog-wm-qt {
   background: var(--oc-bg-card);
   color: var(--oc-text);
   border-color: var(--oc-border) !important;
+}
+
+/* Keep Gitalk comment widgets in the unified site serif font. */
+.gt-container,
+.gt-container button,
+.gt-container textarea,
+.gt-container input {
+  font-family: var(--oc-serif) !important;
+}
+
+/* Dark theme styling for Gitalk comment widget. */
+html.dark-theme .gt-container .gt-header-textarea,
+html.dark-theme .gt-container .gt-comment-content,
+html.dark-theme .gt-container .gt-popup {
+  background-color: var(--oc-bg-alt) !important;
+  border-color: var(--oc-border) !important;
+  color: var(--oc-text) !important;
+}
+
+html.dark-theme .gt-container .gt-header-textarea:hover,
+html.dark-theme .gt-container .gt-comment-content:hover {
+  background-color: var(--oc-bg-card) !important;
+  box-shadow: none !important;
+}
+
+html.dark-theme .gt-container .gt-header-preview {
+  background-color: var(--oc-bg-alt) !important;
+  border-color: var(--oc-border) !important;
+  color: var(--oc-text) !important;
+}
+
+html.dark-theme .gt-container .gt-comment-body,
+html.dark-theme .gt-container .gt-comment-date,
+html.dark-theme .gt-container .gt-meta,
+html.dark-theme .gt-container .gt-counts,
+html.dark-theme .gt-container .gt-user-name,
+html.dark-theme .gt-container .gt-header-controls-tip {
+  color: var(--oc-text-secondary) !important;
+}
+
+html.dark-theme .gt-container .gt-comment-username,
+html.dark-theme .gt-container a,
+html.dark-theme .gt-container .gt-link {
+  color: var(--oc-blue) !important;
+}
+
+html.dark-theme .gt-container .gt-meta {
+  border-bottom-color: var(--oc-border) !important;
+}
+
+html.dark-theme .gt-container .gt-btn-preview {
+  background-color: var(--oc-bg-card) !important;
+  border-color: var(--oc-border) !important;
+  color: var(--oc-text) !important;
+}
+
+html.dark-theme .gt-container .gt-btn-public,
+html.dark-theme .gt-container .gt-btn-login {
+  background-color: var(--oc-blue) !important;
+  border-color: var(--oc-blue) !important;
+  color: #0D1117 !important;
+}
+
+html.dark-theme .gt-container .gt-svg svg {
+  fill: var(--oc-text-secondary) !important;
+}
+
+html.dark-theme .gt-container .gt-ico-github svg {
+  fill: var(--oc-text) !important;
+}
+
+/* Publication link icons (Paper / GitHub) */
+.pub-role {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  line-height: 1.2;
+}
+
+.pub-role > [data-lang] {
+  display: inline-flex;
+  align-items: center;
+}
+
+.pub-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.pub-link-icon,
+.page__content a.pub-link-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  color: var(--oc-text-secondary);
+  border: 1px solid transparent;
+  text-decoration: none !important;
+  transition: color var(--oc-transition), background var(--oc-transition), border-color var(--oc-transition);
+}
+
+.pub-link-icon:hover,
+.page__content a.pub-link-icon:hover {
+  color: var(--oc-blue);
+  background: var(--oc-blue-bg);
+  border-color: var(--oc-blue-border);
+}
+
+.pub-link-icon svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+/* Lightweight click-to-zoom lightbox for publication & photo figures. */
+.pub-figure,
+.misc-photo img {
+  cursor: zoom-in;
+}
+
+.oc-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: rgba(13, 17, 23, 0.86);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  cursor: zoom-out;
+}
+
+.oc-lightbox.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.oc-lightbox img {
+  max-width: min(92vw, 1400px);
+  max-height: 90vh;
+  width: auto;
+  height: auto;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--oc-bg);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  cursor: default;
+}
+
+.oc-lightbox-close {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.5rem;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(13, 17, 23, 0.65);
+  color: #E6EDF3;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.oc-lightbox-close:hover {
+  background: rgba(37, 99, 235, 0.85);
+  border-color: rgba(255, 255, 255, 0.5);
 }

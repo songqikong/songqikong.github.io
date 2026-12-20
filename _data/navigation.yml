@@ -1,10 +1,13 @@
 # main links links
 main:
   - title: "About me"
+    title_cn: "关于我"
     url: /
 
   - title: "Blog"
+    title_cn: "博客"
     url: /BLOG
 
   - title: "Miscellaneous"
+    title_cn: "杂项"
     url: /MISCELLANEOUS

@@ -8,9 +8,12 @@ html {
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   margin: 0;
   padding: 0;
-  /* The footer is in normal flow now, so no reserved space is needed. */
+  /* The footer is pushed to the bottom via flex column layout. */
   padding-bottom: 0;
   color: $text-color;
   font-family: $global-font-family;

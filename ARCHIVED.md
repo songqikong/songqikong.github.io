@@ -1,7 +1,9 @@
 ---
 layout: home
 title: "Archived"
+title_cn: "归档"
 list_heading: "Archived Posts"
+list_heading_cn: "归档文章"
 archived_only: true
 excerpt: "Archived paper reading notes on 3D vision, point cloud completion, and deep learning."
 author: carsonkong
