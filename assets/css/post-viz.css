@@ -1,0 +1,656 @@
+/* ============================================================
+   Post Visualization Components (.oc-viz-*)
+   Matches songqikong.github.io OpenCode + AcademicPages system
+   Uses --oc-* tokens for seamless light / html.dark-theme support
+   ============================================================ */
+
+.oc-viz-card {
+  --vz-bg: var(--oc-bg, #FFFFFF);
+  --vz-surface: var(--oc-bg-alt, #F8FAFC);
+  --vz-surface-hover: var(--oc-bg-card, #F1F5F9);
+  --vz-border: var(--oc-border, #E2E8F0);
+  --vz-border-strong: #CBD5E1;
+  --vz-text: var(--oc-heading, #172033);
+  --vz-text-body: var(--oc-body-text, #29313D);
+  --vz-text-sec: var(--oc-text-secondary, #64748B);
+  --vz-text-muted: var(--oc-text-tertiary, #94A3B8);
+
+  --vz-blue: var(--oc-blue, #2563EB);
+  --vz-blue-soft: var(--oc-blue-bg, rgba(37, 99, 235, 0.06));
+  --vz-blue-border: var(--oc-blue-border, rgba(37, 99, 235, 0.2));
+  --vz-on-blue: #FFFFFF;
+
+  --vz-red: #DC2626;
+  --vz-red-soft: rgba(220, 38, 38, 0.08);
+  --vz-red-border: rgba(220, 38, 38, 0.26);
+
+  --vz-amber: #D97706;
+  --vz-amber-soft: rgba(217, 119, 6, 0.10);
+  --vz-amber-border: rgba(217, 119, 6, 0.28);
+  --vz-on-amber: #FFFFFF;
+
+  background: var(--vz-bg);
+  border: 1px solid var(--vz-border);
+  border-radius: var(--oc-radius-lg, 12px);
+  margin: 2rem 0;
+  overflow: hidden;
+  text-align: left;
+  transition: background-color var(--oc-transition, 0.2s ease),
+              border-color var(--oc-transition, 0.2s ease);
+}
+
+html.dark-theme .oc-viz-card {
+  --vz-border-strong: #484F58;
+  --vz-blue-border: rgba(88, 166, 255, 0.28);
+  --vz-on-blue: #0D1117;
+
+  --vz-red: #F87171;
+  --vz-red-soft: rgba(248, 113, 113, 0.13);
+  --vz-red-border: rgba(248, 113, 113, 0.30);
+
+  --vz-amber: #FBBF24;
+  --vz-amber-soft: rgba(251, 191, 36, 0.13);
+  --vz-amber-border: rgba(251, 191, 36, 0.30);
+  --vz-on-amber: #0D1117;
+}
+
+.oc-viz-card:hover {
+  border-color: var(--vz-blue-border);
+}
+
+.blog-post figure.oc-viz-card {
+  margin: 2rem 0;
+  text-align: left;
+}
+
+/* Header bar echoing .toc-title and .oc-card-header */
+.oc-viz-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  padding: 0.9rem 1.25rem;
+  background: var(--vz-surface);
+  border-bottom: 1px solid var(--vz-border);
+}
+
+.oc-viz-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  min-width: 0;
+}
+
+.oc-viz-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  align-self: flex-start;
+  font-family: var(--oc-serif, serif);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.16rem 0.5rem;
+  border-radius: 4px;
+  background: var(--vz-blue-soft);
+  color: var(--vz-blue);
+  border: 1px solid var(--vz-blue-border);
+}
+
+.oc-viz-title {
+  font-family: var(--oc-serif, serif);
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--vz-text);
+  margin: 0;
+}
+
+.oc-viz-hint {
+  font-family: var(--oc-serif, serif);
+  font-size: 0.72rem;
+  color: var(--vz-text-muted);
+  white-space: nowrap;
+}
+
+.oc-viz-hint--accent {
+  color: var(--vz-blue);
+}
+
+.oc-viz-hint--red {
+  color: var(--vz-red);
+}
+
+/* Body & Caption */
+.oc-viz-body {
+  padding: 1.25rem;
+}
+
+.oc-viz-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.oc-viz-caption,
+.blog-post .oc-viz-card figcaption.oc-viz-caption {
+  max-width: none;
+  margin: 0;
+  padding: 0.85rem 1.25rem;
+  font-size: 0.84rem;
+  line-height: 1.62;
+  color: var(--vz-text-sec);
+  background: var(--vz-surface);
+  border-top: 1px solid var(--vz-border);
+  text-align: left;
+}
+
+.oc-viz-caption strong {
+  color: var(--vz-text);
+}
+
+/* Interactive detail box below SVG */
+.oc-viz-detail {
+  margin-top: 1rem;
+  padding: 0.9rem 1.05rem;
+  border-radius: var(--oc-radius, 8px);
+  background: var(--vz-surface);
+  border: 1px solid var(--vz-border);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.oc-viz-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.oc-viz-badge {
+  display: inline-block;
+  font-family: var(--oc-serif, serif);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.5rem;
+  border-radius: 4px;
+  background: var(--vz-blue-soft);
+  color: var(--vz-blue);
+  border: 1px solid var(--vz-blue-border);
+  white-space: nowrap;
+}
+
+.oc-viz-badge--red {
+  background: var(--vz-red-soft);
+  color: var(--vz-red);
+  border-color: var(--vz-red-border);
+}
+
+.oc-viz-badge--amber {
+  background: var(--vz-amber-soft);
+  color: var(--vz-amber);
+  border-color: var(--vz-amber-border);
+}
+
+.oc-viz-detail-title {
+  font-family: var(--oc-serif, serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--vz-text);
+}
+
+.blog-post .oc-viz-detail p,
+.oc-viz-detail p {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.65;
+  color: var(--vz-text-sec);
+}
+
+/* Inline timeline bar */
+.oc-viz-note-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+@media (max-width: 600px) {
+  .oc-viz-note-row {
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+}
+
+/* Chart legend */
+.oc-viz-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1.25rem;
+  margin-bottom: 0.85rem;
+  font-family: var(--oc-serif, serif);
+  font-size: 0.72rem;
+  color: var(--vz-text-sec);
+}
+
+.oc-viz-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.oc-viz-swatch {
+  display: inline-block;
+  width: 16px;
+  height: 2.5px;
+  border-radius: 2px;
+}
+
+.oc-viz-swatch--blue {
+  background: var(--vz-blue);
+}
+
+.oc-viz-swatch--red {
+  background: var(--vz-red);
+}
+
+.oc-viz-swatch--amber {
+  background: transparent;
+  border-top: 2px dashed var(--vz-amber);
+  height: 0;
+}
+
+/* SVG interactive nodes */
+.oc-viz-card .cycle-node {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.18s ease;
+}
+
+.oc-viz-card .cycle-node:hover {
+  opacity: 0.92;
+}
+
+.oc-viz-card .cycle-node rect {
+  transition: stroke-width 0.18s ease, filter 0.18s ease;
+}
+
+.oc-viz-card .cycle-node.active-node rect {
+  stroke-width: 2.8px;
+  filter: drop-shadow(0 3px 10px rgba(37, 99, 235, 0.2));
+}
+
+.oc-viz-card .cycle-node[data-node="4"].active-node rect {
+  filter: drop-shadow(0 3px 10px rgba(220, 38, 38, 0.24));
+}
+
+html.dark-theme .oc-viz-card .cycle-node.active-node rect {
+  filter: drop-shadow(0 3px 12px rgba(88, 166, 255, 0.26));
+}
+
+html.dark-theme .oc-viz-card .cycle-node[data-node="4"].active-node rect {
+  filter: drop-shadow(0 3px 12px rgba(248, 113, 113, 0.28));
+}
+
+.oc-viz-card .year-point {
+  cursor: pointer;
+  outline: none;
+}
+
+.oc-viz-card .year-point circle {
+  transition: r 0.18s ease;
+}
+
+.oc-viz-card .year-point:hover circle,
+.oc-viz-card .year-point.active-year circle {
+  r: 7;
+}
+
+.oc-viz-card .year-point text {
+  transition: fill 0.18s ease;
+}
+
+.oc-viz-card .year-point.active-year text {
+  fill: var(--vz-blue);
+  font-weight: 700;
+}
+
+/* Interactive 3-layer architecture panel */
+.oc-viz-layers {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 1.1rem;
+  align-items: stretch;
+}
+
+@media (max-width: 720px) {
+  .oc-viz-layers {
+    grid-template-columns: 1fr;
+  }
+}
+
+.oc-viz-layer-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.oc-viz-layer-tab {
+  width: 100%;
+  text-align: left;
+  padding: 0.9rem 1rem;
+  border-radius: var(--oc-radius, 8px);
+  border: 1px solid var(--vz-border);
+  background: var(--vz-surface);
+  color: var(--vz-text-sec);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all var(--oc-transition, 0.2s ease);
+}
+
+.oc-viz-layer-tab:hover {
+  background: var(--vz-surface-hover);
+  border-color: var(--vz-border-strong);
+  color: var(--vz-text);
+}
+
+.oc-viz-layer-tab.active {
+  background: var(--vz-blue);
+  border-color: var(--vz-blue);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px var(--oc-blue-glow, rgba(37, 99, 235, 0.2));
+}
+
+html.dark-theme .oc-viz-layer-tab.active {
+  color: #0D1117;
+}
+
+.oc-viz-layer-tab-meta {
+  font-family: var(--oc-serif, serif);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  opacity: 0.85;
+  margin-bottom: 0.22rem;
+}
+
+.oc-viz-layer-tab-name {
+  font-family: var(--oc-serif, serif);
+  font-size: 0.96rem;
+  font-weight: 600;
+}
+
+.oc-viz-seismic {
+  margin-top: auto;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--oc-radius, 8px);
+  text-align: center;
+  font-family: var(--oc-serif, serif);
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: var(--vz-red-soft);
+  color: var(--vz-red);
+  border: 1px dashed var(--vz-red-border);
+}
+
+.oc-viz-layer-panel {
+  padding: 1.05rem 1.15rem;
+  border-radius: var(--oc-radius, 8px);
+  background: var(--vz-surface);
+  border: 1px solid var(--vz-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.oc-viz-layer-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--vz-border);
+}
+
+.oc-viz-layer-panel-title {
+  font-family: var(--oc-serif, serif);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--vz-text);
+}
+
+.oc-viz-layer-field-label {
+  font-family: var(--oc-serif, serif);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 0.2rem;
+  color: var(--vz-text-muted);
+}
+
+.oc-viz-layer-field-label--red {
+  color: var(--vz-red);
+}
+
+.oc-viz-layer-field-label--blue {
+  color: var(--vz-blue);
+}
+
+.blog-post .oc-viz-layer-panel p,
+.oc-viz-layer-panel p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--vz-text-body);
+}
+
+/* Tables */
+.oc-viz-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.blog-post table.oc-viz-table,
+table.oc-viz-table {
+  width: 100%;
+  max-width: 100%;
+  min-width: 580px;
+  margin: 0;
+  border: none;
+  border-collapse: collapse;
+  font-size: 0.89rem;
+  line-height: 1.62;
+}
+
+.blog-post table.oc-viz-table thead th,
+table.oc-viz-table thead th {
+  text-align: left;
+  padding: 0.8rem 1rem;
+  font-family: var(--oc-serif, serif);
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--vz-text);
+  background: var(--vz-surface);
+  border: none;
+  border-bottom: 1.5px solid var(--vz-border-strong);
+  white-space: nowrap;
+}
+
+.blog-post table.oc-viz-table tbody td,
+table.oc-viz-table tbody td {
+  padding: 0.85rem 1rem;
+  border: none;
+  border-bottom: 1px solid var(--vz-border);
+  color: var(--vz-text-body);
+  vertical-align: top;
+}
+
+.blog-post table.oc-viz-table tbody tr:last-child td,
+table.oc-viz-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.blog-post table.oc-viz-table tbody tr:hover,
+table.oc-viz-table tbody tr:hover {
+  background: var(--vz-surface);
+}
+
+.blog-post table.oc-viz-table tbody td:first-child,
+table.oc-viz-table tbody td:first-child {
+  font-weight: 600;
+  color: var(--vz-blue);
+}
+
+.oc-viz-sublabel {
+  display: inline-block;
+  margin-top: 0.18rem;
+  font-family: var(--oc-serif, serif);
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--vz-text-muted);
+}
+
+/* Closing 3-column posture matrix */
+.oc-viz-matrix {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+@media (max-width: 720px) {
+  .oc-viz-matrix {
+    grid-template-columns: 1fr;
+  }
+}
+
+.oc-viz-posture {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1rem 1.05rem;
+  border-radius: var(--oc-radius, 8px);
+  background: var(--vz-surface);
+  border: 1px solid var(--vz-border);
+}
+
+.oc-viz-posture--featured {
+  background: var(--vz-bg);
+  border: 1.5px solid var(--vz-blue);
+  box-shadow: 0 0 0 1px var(--vz-blue-border);
+}
+
+.oc-viz-posture-pill {
+  display: inline-block;
+  font-family: var(--oc-serif, serif);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.14rem 0.52rem;
+  border-radius: 4px;
+  border: 1px solid transparent;
+}
+
+.oc-viz-posture-pill--amber {
+  background: var(--vz-amber-soft);
+  color: var(--vz-amber);
+  border-color: var(--vz-amber-border);
+}
+
+.oc-viz-posture-pill--red {
+  background: var(--vz-red-soft);
+  color: var(--vz-red);
+  border-color: var(--vz-red-border);
+}
+
+.oc-viz-posture-pill--blue {
+  background: var(--vz-blue);
+  color: #FFFFFF;
+}
+
+html.dark-theme .oc-viz-posture-pill--blue {
+  color: #0D1117;
+}
+
+.oc-viz-posture-title {
+  font-family: var(--oc-serif, serif);
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--vz-text);
+  margin: 0.65rem 0 0.45rem;
+}
+
+.oc-viz-posture--featured .oc-viz-posture-title {
+  color: var(--vz-blue);
+}
+
+.blog-post .oc-viz-posture p,
+.oc-viz-posture p {
+  margin: 0 0 0.85rem;
+  font-size: 0.85rem;
+  line-height: 1.62;
+  color: var(--vz-text-sec);
+}
+
+.oc-viz-posture--featured p,
+.blog-post .oc-viz-posture--featured p {
+  color: var(--vz-text-body);
+}
+
+.oc-viz-posture-foot {
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--vz-border);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--vz-red);
+}
+
+.oc-viz-posture--featured .oc-viz-posture-foot {
+  color: var(--vz-blue);
+}
+
+/* Lead subtitle & abstract card styled cleanly */
+.oc-essay-subtitle {
+  font-family: var(--oc-serif, serif);
+  font-size: 1.12rem;
+  color: var(--oc-text-secondary, #64748B);
+  margin: 0 0 1.25rem;
+  line-height: 1.5;
+}
+
+.oc-essay-abstract {
+  padding: 0.95rem 1.15rem;
+  border-radius: var(--oc-radius, 8px);
+  background: var(--oc-bg-alt, #F8FAFC);
+  border: 1px solid var(--oc-border, #E2E8F0);
+  border-left: 3px solid var(--oc-blue, #2563EB);
+  margin: 0 0 1.8rem;
+}
+
+.oc-essay-abstract-label {
+  font-family: var(--oc-serif, serif);
+  font-size: 0.69rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--oc-blue, #2563EB);
+  margin-bottom: 0.35rem;
+}
+
+.blog-post .oc-essay-abstract p,
+.oc-essay-abstract p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.68;
+  color: var(--oc-text-secondary, #64748B);
+}
+
+/* Print safety */
+@media print {
+  .oc-viz-card {
+    break-inside: avoid;
+    border-color: #CBD5E1;
+  }
+}
